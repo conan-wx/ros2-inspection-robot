@@ -1,0 +1,2 @@
+t,x,y,yaw,v,w,obstacle_x,obstacle_y,clearance,waypoint,state
+0.0,1.0,1.0,0.0,0.0,0.0,2.4,1.0,0.76,1,feedback_timeout

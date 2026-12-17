@@ -1,0 +1,433 @@
+{
+  "ROS发行版": "humble",
+  "DDS域": 93,
+  "正常并行": {
+    "同域最大同时节点数": 4,
+    "节点发现记录": [
+      {
+        "墙钟秒": 2.351,
+        "节点": [
+          [
+            "/inspection/beta",
+            "navigator"
+          ]
+        ]
+      },
+      {
+        "墙钟秒": 2.496,
+        "节点": [
+          [
+            "/inspection/beta",
+            "navigator"
+          ],
+          [
+            "/inspection/beta",
+            "world"
+          ]
+        ]
+      },
+      {
+        "墙钟秒": 3.325,
+        "节点": [
+          [
+            "/inspection/alpha",
+            "navigator"
+          ],
+          [
+            "/inspection/beta",
+            "navigator"
+          ],
+          [
+            "/inspection/beta",
+            "world"
+          ]
+        ]
+      },
+      {
+        "墙钟秒": 3.36,
+        "节点": [
+          [
+            "/inspection/alpha",
+            "navigator"
+          ],
+          [
+            "/inspection/alpha",
+            "world"
+          ],
+          [
+            "/inspection/beta",
+            "navigator"
+          ],
+          [
+            "/inspection/beta",
+            "world"
+          ]
+        ]
+      }
+    ],
+    "话题端点": {
+      "/inspection/alpha": {
+        "odom": {
+          "发布端": [
+            [
+              "/inspection/alpha",
+              "world"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/alpha",
+              "navigator"
+            ]
+          ]
+        },
+        "scan": {
+          "发布端": [
+            [
+              "/inspection/alpha",
+              "world"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/alpha",
+              "navigator"
+            ]
+          ]
+        },
+        "cmd_vel": {
+          "发布端": [
+            [
+              "/inspection/alpha",
+              "navigator"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/alpha",
+              "world"
+            ]
+          ]
+        },
+        "mission_status": {
+          "发布端": [
+            [
+              "/inspection/alpha",
+              "navigator"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/alpha",
+              "world"
+            ]
+          ]
+        }
+      },
+      "/inspection/beta": {
+        "odom": {
+          "发布端": [
+            [
+              "/inspection/beta",
+              "world"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/beta",
+              "navigator"
+            ]
+          ]
+        },
+        "scan": {
+          "发布端": [
+            [
+              "/inspection/beta",
+              "world"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/beta",
+              "navigator"
+            ]
+          ]
+        },
+        "cmd_vel": {
+          "发布端": [
+            [
+              "/inspection/beta",
+              "navigator"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/beta",
+              "world"
+            ]
+          ]
+        },
+        "mission_status": {
+          "发布端": [
+            [
+              "/inspection/beta",
+              "navigator"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/beta",
+              "world"
+            ]
+          ]
+        }
+      }
+    },
+    "会话": [
+      {
+        "命名空间": "/inspection/alpha",
+        "进程退出码": 0,
+        "观察到的状态时间戳数": 528,
+        "指标": {
+          "case": "crossing",
+          "status": "complete",
+          "runtime": "ROS 2 Humble / rclpy",
+          "steps": 528,
+          "duration_s": 52.7,
+          "distance_m": 23.88518,
+          "min_clearance_m": 0.26,
+          "sample_dt_s": 0.1,
+          "wait_s": 4.8,
+          "waypoints_reached": 4,
+          "inspections": [
+            {
+              "id": 1,
+              "time_s": 14.3,
+              "position_error_m": 0.0824
+            },
+            {
+              "id": 2,
+              "time_s": 30.5,
+              "position_error_m": 0.0829
+            },
+            {
+              "id": 3,
+              "time_s": 37.5,
+              "position_error_m": 0.0862
+            },
+            {
+              "id": 4,
+              "time_s": 52.7,
+              "position_error_m": 0.0865
+            }
+          ]
+        }
+      },
+      {
+        "命名空间": "/inspection/beta",
+        "进程退出码": 0,
+        "观察到的状态时间戳数": 132,
+        "指标": {
+          "case": "blocked",
+          "status": "blocked",
+          "runtime": "ROS 2 Humble / rclpy",
+          "steps": 132,
+          "duration_s": 13.1,
+          "distance_m": 0.454,
+          "min_clearance_m": 0.406,
+          "sample_dt_s": 0.1,
+          "wait_s": 12.0,
+          "waypoints_reached": 0,
+          "inspections": []
+        }
+      }
+    ]
+  },
+  "缺失导航器": {
+    "同域最大同时节点数": 3,
+    "节点发现记录": [
+      {
+        "墙钟秒": 1.749,
+        "节点": [
+          [
+            "/inspection/alpha",
+            "navigator"
+          ],
+          [
+            "/inspection/alpha",
+            "world"
+          ],
+          [
+            "/inspection/beta",
+            "world"
+          ]
+        ]
+      }
+    ],
+    "话题端点": {
+      "/inspection/alpha": {
+        "odom": {
+          "发布端": [
+            [
+              "/inspection/alpha",
+              "world"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/alpha",
+              "navigator"
+            ]
+          ]
+        },
+        "scan": {
+          "发布端": [
+            [
+              "/inspection/alpha",
+              "world"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/alpha",
+              "navigator"
+            ]
+          ]
+        },
+        "cmd_vel": {
+          "发布端": [
+            [
+              "/inspection/alpha",
+              "navigator"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/alpha",
+              "world"
+            ]
+          ]
+        },
+        "mission_status": {
+          "发布端": [
+            [
+              "/inspection/alpha",
+              "navigator"
+            ]
+          ],
+          "订阅端": [
+            [
+              "/inspection/alpha",
+              "world"
+            ]
+          ]
+        }
+      },
+      "/inspection/beta": {
+        "odom": {
+          "发布端": [
+            [
+              "/inspection/beta",
+              "world"
+            ]
+          ],
+          "订阅端": []
+        },
+        "scan": {
+          "发布端": [
+            [
+              "/inspection/beta",
+              "world"
+            ]
+          ],
+          "订阅端": []
+        },
+        "cmd_vel": {
+          "发布端": [],
+          "订阅端": [
+            [
+              "/inspection/beta",
+              "world"
+            ]
+          ]
+        },
+        "mission_status": {
+          "发布端": [],
+          "订阅端": [
+            [
+              "/inspection/beta",
+              "world"
+            ]
+          ]
+        }
+      }
+    },
+    "会话": [
+      {
+        "命名空间": "/inspection/alpha",
+        "进程退出码": 0,
+        "观察到的状态时间戳数": 528,
+        "指标": {
+          "case": "crossing",
+          "status": "complete",
+          "runtime": "ROS 2 Humble / rclpy",
+          "steps": 528,
+          "duration_s": 52.7,
+          "distance_m": 23.88518,
+          "min_clearance_m": 0.26,
+          "sample_dt_s": 0.1,
+          "wait_s": 4.8,
+          "waypoints_reached": 4,
+          "inspections": [
+            {
+              "id": 1,
+              "time_s": 14.3,
+              "position_error_m": 0.0824
+            },
+            {
+              "id": 2,
+              "time_s": 30.5,
+              "position_error_m": 0.0829
+            },
+            {
+              "id": 3,
+              "time_s": 37.5,
+              "position_error_m": 0.0862
+            },
+            {
+              "id": 4,
+              "time_s": 52.7,
+              "position_error_m": 0.0865
+            }
+          ]
+        }
+      },
+      {
+        "命名空间": "/inspection/beta",
+        "进程退出码": 1,
+        "观察到的状态时间戳数": 0,
+        "指标": {
+          "case": "blocked",
+          "status": "feedback_timeout",
+          "runtime": "ROS 2 Humble / rclpy",
+          "steps": 1,
+          "duration_s": 0.0,
+          "distance_m": 0.0,
+          "min_clearance_m": 0.76,
+          "sample_dt_s": 0.1,
+          "wait_s": 0.0,
+          "waypoints_reached": 0,
+          "inspections": [],
+          "feedback_deadline_s": 4.0,
+          "time_without_feedback_wall_s": 4.006,
+          "last_valid_step": -1,
+          "held_pose": [
+            1.0,
+            1.0,
+            0.0
+          ]
+        }
+      }
+    ]
+  }
+}

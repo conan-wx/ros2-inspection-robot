@@ -2,7 +2,7 @@ from setuptools import setup
 
 setup(
     name="inspection_patrol",
-    version="0.2.0",
+    version="0.3.0",
     packages=["inspection_patrol"],
     package_data={"inspection_patrol": ["scene.json"]},
     data_files=[

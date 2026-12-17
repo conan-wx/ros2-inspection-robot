@@ -1,0 +1,21 @@
+{
+  "case": "blocked",
+  "status": "feedback_timeout",
+  "runtime": "ROS 2 Humble / rclpy",
+  "steps": 1,
+  "duration_s": 0.0,
+  "distance_m": 0.0,
+  "min_clearance_m": 0.76,
+  "sample_dt_s": 0.1,
+  "wait_s": 0.0,
+  "waypoints_reached": 0,
+  "inspections": [],
+  "feedback_deadline_s": 4.0,
+  "time_without_feedback_wall_s": 4.006,
+  "last_valid_step": -1,
+  "held_pose": [
+    1.0,
+    1.0,
+    0.0
+  ]
+}
