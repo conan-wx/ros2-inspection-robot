@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="687" viewBox="0 0 1280 687"><title>巡检底盘接线</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#176764"/></marker></defs><rect width="100%" height="100%" fill="#f8f9f5"/><g font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif" fill="#12292a">
+<text x="44" y="44" font-size="31" font-weight="700" fill="#142b2f">巡检底盘接线</text>
+<text x="46" y="75" font-size="17" font-weight="400" fill="#34575a">实线：当前逻辑与采集线。点划线：预留动力链，手推时保持断开。</text>
+<rect x="46" y="93" width="366" height="74" rx="9" fill="#fff" stroke="#176764" stroke-width="2"/>
+<rect x="865" y="93" width="369" height="74" rx="9" fill="#fff" stroke="#176764" stroke-width="2"/>
+<text x="64" y="123" font-size="20" font-weight="700" fill="#142b2f">树莓派 4B</text>
+<text x="64" y="149" font-size="16" font-weight="400" fill="#142b2f">两个独立 USB 数据口</text>
+<text x="886" y="123" font-size="20" font-weight="700" fill="#142b2f">雷达、Pico</text>
+<text x="886" y="149" font-size="16" font-weight="400" fill="#142b2f">A1M8 套件；Pico H 的 Micro-USB</text>
+<line x1="413" y1="139" x2="860" y2="139" stroke="#176764" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="430" y="125" font-size="17" font-weight="400" fill="#176764">原配 USB 转接板 / USB CDC</text>
+<rect x="46" y="192" width="366" height="74" rx="9" fill="#fff" stroke="#176764" stroke-width="2"/>
+<rect x="865" y="192" width="369" height="74" rx="9" fill="#fff" stroke="#176764" stroke-width="2"/>
+<text x="64" y="222" font-size="20" font-weight="700" fill="#142b2f">左、右编码器</text>
+<text x="64" y="248" font-size="16" font-weight="400" fill="#142b2f">黄 A、白 B；蓝 5 V；绿 GND</text>
+<text x="886" y="222" font-size="20" font-weight="700" fill="#142b2f">SN74LVC245AN</text>
+<text x="886" y="248" font-size="16" font-weight="400" fill="#142b2f">A1…A4 = 2/3/4/5 脚；VCC=3.3 V</text>
+<line x1="413" y1="238" x2="860" y2="238" stroke="#176764" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="430" y="224" font-size="17" font-weight="400" fill="#176764">左右 A/B 共 4 路，不能直连 Pico</text>
+<rect x="46" y="291" width="366" height="74" rx="9" fill="#fff" stroke="#176764" stroke-width="2"/>
+<rect x="865" y="291" width="369" height="74" rx="9" fill="#fff" stroke="#176764" stroke-width="2"/>
+<text x="64" y="321" font-size="20" font-weight="700" fill="#142b2f">SN74LVC245AN</text>
+<text x="64" y="347" font-size="16" font-weight="400" fill="#142b2f">B1…B4 = 18/17/16/15 脚</text>
+<text x="886" y="321" font-size="20" font-weight="700" fill="#142b2f">Pico H</text>
+<text x="886" y="347" font-size="16" font-weight="400" fill="#142b2f">GP6/7/8/9（物理 9/10/11/12）</text>
+<line x1="413" y1="337" x2="860" y2="337" stroke="#176764" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="430" y="323" font-size="17" font-weight="400" fill="#176764">3.3 V 四倍频计数输入</text>
+<rect x="46" y="390" width="366" height="74" rx="9" fill="#fff" stroke="#176764" stroke-width="2"/>
+<rect x="865" y="390" width="369" height="74" rx="9" fill="#fff" stroke="#176764" stroke-width="2"/>
+<text x="64" y="420" font-size="20" font-weight="700" fill="#142b2f">Pico H</text>
+<text x="64" y="446" font-size="16" font-weight="400" fill="#142b2f">GP2/3 左，GP4/5 右，公共信号地</text>
+<text x="886" y="420" font-size="20" font-weight="700" fill="#142b2f">MDD10A</text>
+<text x="886" y="446" font-size="16" font-weight="400" fill="#142b2f">PWM1/DIR1、PWM2/DIR2，v1 均为低</text>
+<line x1="413" y1="436" x2="860" y2="436" stroke="#176764" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="430" y="422" font-size="17" font-weight="400" fill="#176764">PWM/DIR；两路 PWM 各下拉 10 kΩ</text>
+<rect x="46" y="489" width="366" height="74" rx="9" fill="#fff" stroke="#9d4f2e" stroke-width="2"/>
+<rect x="865" y="489" width="369" height="74" rx="9" fill="#fff" stroke="#9d4f2e" stroke-width="2"/>
+<text x="64" y="519" font-size="20" font-weight="700" fill="#142b2f">独立 12 V 动力源</text>
+<text x="64" y="545" font-size="16" font-weight="400" fill="#142b2f">正端近源熔断，负端回源</text>
+<text x="886" y="519" font-size="20" font-weight="700" fill="#142b2f">MDD10A 动力端</text>
+<text x="886" y="545" font-size="16" font-weight="400" fill="#142b2f">M1/M2 到左右电机；本版不合闸</text>
+<line x1="413" y1="535" x2="860" y2="535" stroke="#9d4f2e" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="430" y="521" font-size="17" font-weight="400" fill="#9d4f2e">急停常闭控制接触器，人工复位</text>
+<text x="46" y="644" font-size="16" font-weight="400" fill="#73432d">本版无底盘速度桥；USB 与电机动力分开。完整端子号和上电边界见逐针接线。</text>
+</g></svg>

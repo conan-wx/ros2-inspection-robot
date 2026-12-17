@@ -1,0 +1,14 @@
+/build/
+/install/
+/log/
+/复现输出/
+**/build/
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+*.blend1
+*.o
+*.elf
+*.hex
+*.bin

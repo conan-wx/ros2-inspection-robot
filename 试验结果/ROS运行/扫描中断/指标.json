@@ -1,0 +1,21 @@
+{
+  "case": "crossing",
+  "status": "feedback_timeout",
+  "runtime": "ROS 2 Humble / rclpy",
+  "steps": 7,
+  "duration_s": 0.6,
+  "distance_m": 0.126,
+  "min_clearance_m": 0.76,
+  "sample_dt_s": 0.1,
+  "wait_s": 0.0,
+  "waypoints_reached": 0,
+  "inspections": [],
+  "feedback_deadline_s": 2.0,
+  "time_without_feedback_wall_s": 2.002,
+  "last_valid_step": 5,
+  "held_pose": [
+    1.126,
+    1.0,
+    0.0
+  ]
+}

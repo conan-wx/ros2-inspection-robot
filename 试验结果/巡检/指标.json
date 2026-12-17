@@ -1,0 +1,33 @@
+{
+  "case": "crossing",
+  "status": "complete",
+  "steps": 528,
+  "duration_s": 52.7,
+  "distance_m": 23.88518,
+  "min_clearance_m": 0.26,
+  "sample_dt_s": 0.1,
+  "wait_s": 4.8,
+  "waypoints_reached": 4,
+  "inspections": [
+    {
+      "id": 1,
+      "time_s": 14.3,
+      "position_error_m": 0.0824
+    },
+    {
+      "id": 2,
+      "time_s": 30.5,
+      "position_error_m": 0.0829
+    },
+    {
+      "id": 3,
+      "time_s": 37.5,
+      "position_error_m": 0.0862
+    },
+    {
+      "id": 4,
+      "time_s": 52.7,
+      "position_error_m": 0.0865
+    }
+  ]
+}

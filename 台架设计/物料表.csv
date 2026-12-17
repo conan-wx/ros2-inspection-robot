@@ -1,0 +1,16 @@
+编号,元件或加工件,型号或尺寸,数量,用途或适配边界,来源或图纸
+M01,底板,6061 铝板 340×240×4 mm，四角 R24,1,本项目图纸；加工前纸样量尺复核,机械/底板.dxf
+M02,编码减速电机,Pololu #4752，12 V、30:1、6 mm D 轴,2,64 次四倍频计数/电机转；减速输出 1920/转,https://www.pololu.com/product/4752
+M03,电机支架,Pololu #1084，适配 37D 的 L 支架,1,一对；先实物对齐底板槽,https://www.pololu.com/product/1084
+M04,轮毂,Pololu #1999，轴径 6 mm，M3 安装孔,1,一对；6 孔、孔中心半径 9.5 mm,https://www.pololu.com/file/0J667/1999-6mm-m3-hub-dimensions.pdf
+M05,轮盘和胎圈,Ø126×8 芯盘，胎圈装后 Ø130×18 mm,2,定制；须复核胎圈保持力和负载周长,机械/轮盘.dxf
+M06,尾轮,Pololu #956 1 英寸球形脚轮或同等支撑件,1,另配 50×50×3 mm 转接片，实测安装高后配隔柱,https://www.pololu.com/product/956
+M07,雷达托板,118×118×3 mm；48 mm M3 隔柱 4 个,1,按实际 A1M8 底脚转印，调至光学面 z=190 mm,机械/雷达托板.dxf
+E01,激光雷达,SLAMTEC RPLIDAR A1M8 开发套件（含原配 USB 转接）,1,安装方位与高度须实测，没有硬件巡检记录,https://www.slamtec.com/en/support
+E02,上位机,Raspberry Pi 4 Model B，4 GB，独立 5 V USB-C 供电,1,ROS 2 Humble 对应 Ubuntu 22.04 arm64；验证 USB 负载余量,https://www.raspberrypi.com/products/raspberry-pi-4-model-b/
+E03,底盘采集板,Raspberry Pi Pico H，RP2040,1,裸板 USB 供电，不输出 PWM，只读编码器,https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
+E04,编码器电平转换,TI SN74LVC245AN，PDIP-20；100 nF 去耦,1,芯片 3.3 V 供电，5 V 输入，固定 A→B,https://www.ti.com/product/SN74LVC245A
+E05,驱动器（预留）,Cytron MDD10A 双通道,1,两路 PWM/DIR，3.3 V 逻辑；本版不合动力,https://sg.cytron.io/c-motor-driver/p-10amp-5v-30v-dc-motor-driver-2-channels
+E06,编码器 5 V 逻辑源,隔离稳压 5.0 V、共信号地,1,两编码器合计电流实测；不得并接 USB VBUS,电气/逐针接线.md
+P01,未来动力链（未选型、未接）,隔离 12 V 限流电源、近源保险座及熔丝、直流接触器、锁定急停与启动按钮,1,按堵转和再生工况选额定、线径与熔断曲线；仿真和手推均不需要,电气/逐针接线.md
+P02,线材及紧固件,10 kΩ 下拉×2、绝缘端子、线夹、M3/M4 螺钉垫圈及锁紧件,1,套；紧固件长度按实际夹持厚度复核,README.md

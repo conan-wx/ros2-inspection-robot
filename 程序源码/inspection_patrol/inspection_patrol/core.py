@@ -1,0 +1,326 @@
+"""米制二维巡检：静态栅格规划、激光停车和理想差速底盘。"""
+
+import argparse, csv, heapq, json, math
+from pathlib import Path
+from importlib.resources import files
+
+SCENE = json.loads(
+    files(__package__).joinpath("scene.json").read_text(encoding="utf-8")
+)
+DT = 0.1
+RANGES = tuple(-math.pi + i * math.pi / 60 for i in range(120))
+DTYPE = (
+    "t",
+    "x",
+    "y",
+    "yaw",
+    "v",
+    "w",
+    "obstacle_x",
+    "obstacle_y",
+    "clearance",
+    "waypoint",
+    "state",
+)
+TERMINAL = {"complete", "blocked", "timeout", "collision"}
+
+
+def clamp(x, a, b):
+    return max(a, min(b, x))
+
+
+def angle(x):
+    return math.atan2(math.sin(x), math.cos(x))
+
+
+def dist(a, b):
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def rect_dist(x, y, rect):
+    l, b, r, t = rect
+    return math.hypot(max(l - x, 0, x - r), max(b - y, 0, y - t))
+
+
+def static_gap(x, y, scene=SCENE):
+    l, b, r, t = scene["bounds"]
+    return min(
+        x - l, r - x, y - b, t - y, *(rect_dist(x, y, s) for s in scene["shelves"])
+    )
+
+
+def person(t, case, scene=SCENE):
+    a, b = scene["crossing"]
+    if case == "empty":
+        return tuple(b)
+    if case == "blocked":
+        return (a[0], 1.0)
+    sf = clamp((t - 0.1) / 1.5, 0.0, 1.0)
+    if t < 5.0:
+        return (a[0], a[1] + (1.0 - a[1]) * sf)
+    sf = clamp((t - 5.0) / 3.0, 0.0, 1.0)
+    return (a[0], 1.0 + (b[1] - 1.0) * sf)
+
+
+def body_gap(x, y, ob, scene=SCENE):
+    return (
+        min(static_gap(x, y, scene), dist((x, y), ob) - scene["moving_radius"])
+        - scene["robot_radius"]
+    )
+
+
+def ray_box(x, y, dx, dy, b):
+    tmin, tmax = -math.inf, math.inf
+    for s, d, lo, hi in ((x, dx, b[0], b[2]), (y, dy, b[1], b[3])):
+        if abs(d) < 1e-12:
+            if not lo <= s <= hi:
+                return math.inf
+        else:
+            a, k = (lo - s) / d, (hi - s) / d
+            tmin, tmax = max(tmin, min(a, k)), min(tmax, max(a, k))
+            if tmin > tmax:
+                return math.inf
+    if tmax < 0:
+        return math.inf
+    return tmin if tmin >= 0 else tmax
+
+
+def scan(pose, ob, scene=SCENE):
+    x, y, yaw = pose
+    cx, cy = ob
+    ox, oy = cx - x, cy - y
+    radius = scene["moving_radius"]
+    z = []
+    for i in RANGES:
+        dx, dy = math.cos(i + yaw), math.sin(i + yaw)
+        proj = ox * dx + oy * dy
+        h = radius * radius - (ox * ox + oy * oy - proj * proj)
+        hit = math.inf
+        if h >= 0 and proj > 0:
+            hit = max(0.0, proj - math.sqrt(h))
+        z.append(
+            min(
+                8.0,
+                hit,
+                ray_box(x, y, dx, dy, scene["bounds"]),
+                *(ray_box(x, y, dx, dy, r) for r in scene["shelves"]),
+            )
+        )
+    return z
+
+
+def linefree(a, b, sc):
+    n = max(1, math.ceil(dist(a, b) / 0.05))
+    return all(
+        static_gap(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, sc)
+        >= sc["robot_radius"] + 0.21
+        for i in range(n + 1)
+    )
+
+
+def route(start, goal, sc=SCENE):
+    grid = 0.2
+
+    def idx(p):
+        return (round(p[0] / grid), round(p[1] / grid))
+
+    def xy(p):
+        return (p[0] * grid, p[1] * grid)
+
+    s, g = idx(start), idx(goal)
+    frontier = [(dist(s, g), 0.0, s)]
+    parent = {s: None}
+    d = {s: 0.0}
+    visited = set()
+    while frontier:
+        _, cost, a = heapq.heappop(frontier)
+        if a == g:
+            break
+        if a in visited:
+            continue
+        visited.add(a)
+        for dx, dy in [
+            (1, 0),
+            (0, 1),
+            (-1, 0),
+            (0, -1),
+            (1, 1),
+            (-1, 1),
+            (1, -1),
+            (-1, -1),
+        ]:
+            b = (a[0] + dx, a[1] + dy)
+            nc = cost + math.hypot(dx, dy)
+            if nc >= d.get(b, math.inf) or not linefree(xy(a), xy(b), sc):
+                continue
+            d[b] = nc
+            parent[b] = a
+            heapq.heappush(frontier, (nc + dist(b, g), nc, b))
+    if g not in parent:
+        raise ValueError("检查点不可达")
+    p = g
+    nodes = []
+    while p is not None:
+        nodes.append(xy(p))
+        p = parent[p]
+    nodes.reverse()
+    nodes[0] = tuple(start[:2])
+    nodes[-1] = tuple(goal)
+    compact = [nodes[0]]
+    i = 0
+    while i < len(nodes) - 1:
+        j = len(nodes) - 1
+        while j > i + 1 and not linefree(nodes[i], nodes[j], sc):
+            j -= 1
+        compact.append(nodes[j])
+        i = j
+    return compact
+
+
+class Controller:
+    """仅用里程计、扫描、已知货架地图和检查点；不读取动态障碍真值。"""
+
+    def __init__(self, scene=SCENE):
+        self.sc = scene
+        self.wp = 0
+        self.seg = 1
+        self.poly = None
+        self.state = "tracking"
+        self.wait = 0.0
+        self.dwell = 0.0
+        self.v = 0.0
+        self.arrivals = []
+        self.wait_steps = 0
+
+    def step(self, t, pose, ranges, dt=DT):
+        if self.state in TERMINAL:
+            return 0.0, 0.0
+        x, y, yaw = pose
+        goal = self.sc["waypoints"][self.wp]
+        if self.poly is None:
+            self.poly = route((x, y), goal, self.sc)
+            self.seg = 1
+        if dist(pose, goal) <= 0.095:
+            self.v = 0.0
+            self.dwell += dt
+            self.state = "inspect"
+            if self.dwell >= 0.8 - 1e-7:
+                self.arrivals.append(
+                    (self.wp + 1, round(t, 3), round(dist(pose, goal), 4))
+                )
+                self.dwell = 0.0
+                self.wp += 1
+                self.poly = None
+                if self.wp == len(self.sc["waypoints"]):
+                    self.state = "complete"
+            return 0.0, 0.0
+        while self.seg < len(self.poly) - 1 and dist(pose, self.poly[self.seg]) < 0.12:
+            self.seg += 1
+        px, py = self.poly[self.seg]
+        err = angle(math.atan2(py - y, px - x) - yaw)
+        w = clamp(2.7 * err, -1.35, 1.35)
+        v = min(0.62, 1.35 * dist(pose, (px, py))) * max(0.0, math.cos(err)) ** 3
+        if abs(err) > 0.75:
+            v = 0.0
+        # 以前进方向上的有界制动走廊作停车判据。停车后保留同一保护距离，避免反复点动。
+        limit = 0.71 if self.state == "yield" else 0.55 + 0.18 * max(self.v, 0.0)
+        hazard = any(
+            0 < rr * math.cos(a) < limit and abs(rr * math.sin(a)) < 0.275
+            for a, rr in zip(RANGES, ranges)
+        )
+        if hazard and abs(err) < 0.70:
+            self.v = 0.0
+            self.wait += dt
+            self.wait_steps += 1
+            self.state = "blocked" if self.wait >= 12.0 - 1e-7 else "yield"
+            return 0.0, 0.0
+        self.state = "tracking"
+        self.wait = 0.0
+        self.v = clamp(v, max(0.0, self.v - 0.9 * dt), self.v + 0.60 * dt)
+        return self.v, w
+
+
+def advance(pose, v, w, dt=DT):
+    x, y, a = pose
+    if abs(w) < 1e-9:
+        return (x + v * math.cos(a) * dt, y + v * math.sin(a) * dt, angle(a + w * dt))
+    b = a + w * dt
+    return (
+        x + v / w * (math.sin(b) - math.sin(a)),
+        y - v / w * (math.cos(b) - math.cos(a)),
+        angle(b),
+    )
+
+
+def run(case="crossing", limit=120.0, scene=SCENE):
+    c = Controller(scene)
+    p = tuple(scene["start"])
+    rows = []
+    length = 0.0
+    mind = math.inf
+    for k in range(round(limit / DT) + 1):
+        t = k * DT
+        ob = person(t, case, scene)
+        g = body_gap(*p[:2], ob, scene)
+        mind = min(mind, g)
+        if g < 0:
+            c.state = "collision"
+        if t >= limit and c.state not in TERMINAL:
+            c.state = "timeout"
+        wp = c.wp
+        v, w = c.step(t, p, scan(p, ob, scene))
+        rows.append(
+            [
+                round(t, 3),
+                *[round(y, 7) for y in p],
+                round(v, 6),
+                round(w, 6),
+                *[round(y, 6) for y in ob],
+                round(g, 6),
+                min(wp + 1, len(scene["waypoints"])),
+                c.state,
+            ]
+        )
+        if c.state in TERMINAL:
+            break
+        nxt = advance(p, v, w)
+        length += dist(p, nxt)
+        p = nxt
+    return rows, {
+        "case": case,
+        "status": c.state,
+        "steps": len(rows),
+        "duration_s": round(t, 3),
+        "distance_m": round(length, 5),
+        "min_clearance_m": round(mind, 5),
+        "sample_dt_s": DT,
+        "wait_s": round(c.wait_steps * DT, 3),
+        "waypoints_reached": len(c.arrivals),
+        "inspections": [
+            {"id": i, "time_s": t, "position_error_m": d} for i, t, d in c.arrivals
+        ],
+    }
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument(
+        "--case", choices=["empty", "crossing", "blocked"], default="crossing"
+    )
+    p.add_argument("--output", type=Path)
+    a = p.parse_args()
+    a.output = a.output or (Path("复现输出") / a.case)
+    rows, report = run(a.case)
+    a.output.mkdir(parents=True, exist_ok=True)
+    with (a.output / "轨迹.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(DTYPE)
+        writer.writerows(rows)
+    (a.output / "指标.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(report, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
