@@ -1,0 +1,60 @@
+{
+  "总次数": 384,
+  "接触次数": 308,
+  "分组": {
+    "占道": {
+      "总次数": 96,
+      "接触次数": 62,
+      "最小净距_m": -0.54
+    },
+    "慢速横穿": {
+      "总次数": 96,
+      "接触次数": 89,
+      "最小净距_m": -0.5384426
+    },
+    "快速横穿": {
+      "总次数": 96,
+      "接触次数": 61,
+      "最小净距_m": -0.0770212
+    },
+    "近处晚入": {
+      "总次数": 96,
+      "接触次数": 96,
+      "最小净距_m": -0.5275192
+    }
+  },
+  "无接触样例": {
+    "工况": "慢速横穿",
+    "delivery_s": 0.0,
+    "reaction_s": 0.1,
+    "decel_m_s2": 2.4,
+    "phase_s": 0.025,
+    "scan_trigger_s": 1.275,
+    "scan_delivered_s": 1.275,
+    "brake_begin_s": 1.375,
+    "nominal_stop_s": 1.75,
+    "nominal_stop_x_m": 1.40625,
+    "detection_to_stop_m": 0.25875,
+    "min_clearance_m": 0.08375,
+    "closest_s": 2.4318182,
+    "first_contact_s": null,
+    "status": "无接触"
+  },
+  "接触样例": {
+    "工况": "慢速横穿",
+    "delivery_s": 0.2,
+    "reaction_s": 0.1,
+    "decel_m_s2": 2.4,
+    "phase_s": 0.025,
+    "scan_trigger_s": 1.275,
+    "scan_delivered_s": 1.475,
+    "brake_begin_s": 1.575,
+    "nominal_stop_s": 1.95,
+    "nominal_stop_x_m": 1.58625,
+    "detection_to_stop_m": 0.43875,
+    "min_clearance_m": -0.09625,
+    "closest_s": 2.4318182,
+    "first_contact_s": 1.8856169,
+    "status": "接触"
+  }
+}
