@@ -4,19 +4,17 @@
 
 ## 演示视频
 
-### 三维短片：巡检路线与停车让行
+第 5 版录像为 2560 × 1440、无声。下方动图用于预览，点开或下载可看完整 MP4。
 
-[![仓内巡检](作品演示/仓内巡检预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/作品演示/仓内巡检.mp4)
+### 原生仿真：转运区四点巡检
 
-[下载 2K 完整版](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/作品演示/仓内巡检.mp4) · 从车载雷达和差速底盘讲起，再看横穿、恢复与四点巡检。
+[![原生仿真：转运区四点巡检的动图预览](作品演示/第5版/原生仿真/转运区原生仿真预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC5%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E8%BD%AC%E8%BF%90%E5%8C%BA%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F%E5%BD%95%E5%83%8F.mp4)
 
-### 原生仿真录像
+第 5 版 ROS 2 转运区逐帧记录：绕货架、停车让行、继续巡检。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC5%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E8%BD%AC%E8%BF%90%E5%8C%BA%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F%E5%BD%95%E5%83%8F.mp4)
 
-[![巡检仿真回放](作品演示/巡检回放预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/作品演示/巡检仿真回放.mp4)
+第 5 版 Blender 短片正在渲染。
 
-[下载 2K 原片](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/作品演示/巡检仿真回放.mp4) · 同一条横穿试验的二维仿真回放，原尺寸 2560 × 1440，24 帧/秒，无声。为便于观看，按约 2 倍速播放。
-
-[视频复现](作品演示/README.md)
+[试验数据与复现](说明文档/转运区巡检.md) · [录像复现与首版存档](作品演示/README.md)
 
 ## 三组仿真
 
