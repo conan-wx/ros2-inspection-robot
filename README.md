@@ -12,11 +12,15 @@
 
 第 5 版 ROS 2 转运区逐帧记录：绕货架、停车让行、继续巡检。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC5%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E8%BD%AC%E8%BF%90%E5%8C%BA%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F%E5%BD%95%E5%83%8F.mp4)
 
-第 5 版 Blender 短片正在渲染。
+### Blender 短片：绕过两排货架
+
+[![Blender 短片：绕过两排货架的动图预览](作品演示/第5版/三维短片/绕过两排货架预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC5%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%BB%95%E8%BF%87%E4%B8%A4%E6%8E%92%E8%B4%A7%E6%9E%B6.mp4)
+
+用三维镜头看转运区的布局、让行位置和绕行路线。车体外观为结构示意。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC5%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%BB%95%E8%BF%87%E4%B8%A4%E6%8E%92%E8%B4%A7%E6%9E%B6.mp4)
 
 [试验数据与复现](说明文档/转运区巡检.md) · [录像复现与首版存档](作品演示/README.md)
 
-## 三组仿真
+## 首版仓库的三组仿真
 
 | 工况 | 状态 | 到点 | 仿真用时 | 最小采样净距 |
 | --- | --- | ---: | ---: | ---: |
