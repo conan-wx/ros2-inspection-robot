@@ -4,7 +4,7 @@ import argparse, csv, heapq, json, math
 from pathlib import Path
 from importlib.resources import files
 
-MAP_FILES = {"warehouse": "scene.json", "transfer": "transfer.json"}
+MAP_FILES = {"warehouse": "scene.json", "transfer": "transfer.json", "gate": "gate.json"}
 
 
 def load_scene(map_id):
@@ -189,7 +189,9 @@ def route(start, goal, sc=SCENE):
 class Controller:
     """仅用里程计、扫描、已知货架地图和检查点；不读取动态障碍真值。"""
 
-    def __init__(self, scene=SCENE):
+    def __init__(self, scene=SCENE, replan_on_block=False):
+        from .detour import BlockReplanner
+        self.replanner = BlockReplanner() if replan_on_block else None
         self.sc = scene
         self.wp = 0
         self.seg = 1
@@ -241,8 +243,14 @@ class Controller:
             self.v = 0.0
             self.wait += dt
             self.wait_steps += 1
+            if self.replanner is not None:
+                path = self.replanner.sample(t, pose, ranges, RANGES, self.sc, self.wp, goal)
+                if path is not None:
+                    self.poly, self.seg = path, 1
             self.state = "blocked" if self.wait >= 12.0 - 1e-7 else "yield"
             return 0.0, 0.0
+        if self.replanner is not None:
+            self.replanner.clear_observation()
         self.state = "tracking"
         self.wait = 0.0
         self.v = clamp(v, max(0.0, self.v - 0.9 * dt), self.v + 0.60 * dt)
@@ -261,8 +269,8 @@ def advance(pose, v, w, dt=DT):
     )
 
 
-def run(case="crossing", limit=120.0, scene=SCENE):
-    c = Controller(scene)
+def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False):
+    c = Controller(scene, replan_on_block)
     p = tuple(scene["start"])
     rows = []
     length = 0.0
@@ -295,7 +303,7 @@ def run(case="crossing", limit=120.0, scene=SCENE):
         nxt = advance(p, v, w)
         length += dist(p, nxt)
         p = nxt
-    return rows, {
+    report = {
         "case": case,
         "status": c.state,
         "steps": len(rows),
@@ -309,6 +317,9 @@ def run(case="crossing", limit=120.0, scene=SCENE):
             {"id": i, "time_s": t, "position_error_m": d} for i, t, d in c.arrivals
         ],
     }
+    if c.replanner is not None:
+        report["replans"] = c.replanner.events
+    return rows, report
 
 
 def main():
@@ -317,10 +328,12 @@ def main():
         "--case", choices=["empty", "crossing", "blocked"], default="crossing"
     )
     p.add_argument("--map", choices=tuple(MAP_FILES), default="warehouse")
+    p.add_argument("--replan-on-block", action="store_true", help="允许对持续占道作一次局部占据重规划")
     p.add_argument("--output", type=Path)
     a = p.parse_args()
-    a.output = a.output or (Path("复现输出") / (a.case if a.map == "warehouse" else a.map + "-" + a.case))
-    rows, report = run(a.case, scene=load_scene(a.map))
+    stem = a.case if a.map == "warehouse" else a.map + "-" + a.case
+    a.output = a.output or Path("复现输出") / (stem + ("-detour" if a.replan_on_block else ""))
+    rows, report = run(a.case, scene=load_scene(a.map), replan_on_block=a.replan_on_block)
     if a.map != "warehouse":
         report["map"] = a.map
     a.output.mkdir(parents=True, exist_ok=True)

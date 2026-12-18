@@ -37,7 +37,7 @@ class Navigator(Node):
     def __init__(self):
         super().__init__("navigator")
         self.map_id = self.declare_parameter("map_id", "warehouse").value
-        self.c = Controller(load_scene(self.map_id))
+        self.c = Controller(load_scene(self.map_id), self.declare_parameter("replan_on_block", False).value)
         self.oo = {}
         self.ss = {}
         self.last = -1
@@ -89,6 +89,7 @@ class Navigator(Node):
                 "state": self.c.state,
                 "waypoint": min(way + 1, len(self.c.sc["waypoints"])),
                 "arrivals": self.c.arrivals,
+                **({"replans": self.c.replanner.events} if self.c.replanner is not None else {}),
                 "wait_s": round(self.c.wait_steps * DT, 3),
             }
         )
@@ -249,6 +250,8 @@ class World(Node):
                 for i, t, d in info["arrivals"]
             ],
         }
+        if "replans" in info:
+            data["replans"] = info["replans"]
         if self.map_id != "warehouse":
             data["map"] = self.map_id
         if state == "feedback_timeout":

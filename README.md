@@ -1,24 +1,28 @@
 # 移动机器人多点巡检与避障
 
-差速底盘在货架之间依次巡检四个点。路线按静态地图规划，前方被占用时先停车，通道清空后再走。占道超过 12 秒则终止本轮任务。
+差速底盘在货架之间依次巡检四个点。路线按静态地图规划，前方被占用时先停车，通道清空后再走。默认等待满 12 秒就结束本轮任务。打开第 6 版的绕行选项后，底盘可在持续占道时尝试一次改道；找不到旁路就继续停车。
 
 ## 演示视频
 
-第 5 版录像为 2560 × 1440、无声。下方动图用于预览，点开或下载可看完整 MP4。
+第 6 版，2560 × 1440，无音轨。下方是缩略预览，点图可打开完整 MP4。
 
-### 原生仿真：转运区四点巡检
+### 原生仿真：固定占道对照
 
-[![原生仿真：转运区四点巡检的动图预览](作品演示/第5版/原生仿真/转运区原生仿真预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC5%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E8%BD%AC%E8%BF%90%E5%8C%BA%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F%E5%BD%95%E5%83%8F.mp4)
+[![原生仿真：固定占道对照的预览](作品演示/第6版/原生仿真/固定占道对照预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC6%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E5%9B%BA%E5%AE%9A%E5%8D%A0%E9%81%93%E5%AF%B9%E7%85%A7.mp4)
 
-第 5 版 ROS 2 转运区逐帧记录：绕货架、停车让行、继续巡检。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC5%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E8%BD%AC%E8%BF%90%E5%8C%BA%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F%E5%BD%95%E5%83%8F.mp4)
+同一处占道，原策略等到超时；开启绕行的小车先停车，再从货架东侧绕回巡检路线。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC6%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E5%9B%BA%E5%AE%9A%E5%8D%A0%E9%81%93%E5%AF%B9%E7%85%A7.mp4)
 
-### Blender 短片：绕过两排货架
+### 三维短片：通道堵住以后
 
-[![Blender 短片：绕过两排货架的动图预览](作品演示/第5版/三维短片/绕过两排货架预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC5%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%BB%95%E8%BF%87%E4%B8%A4%E6%8E%92%E8%B4%A7%E6%9E%B6.mp4)
+[![三维短片：通道堵住以后的预览](作品演示/第6版/三维短片/通道堵住以后预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC6%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E9%80%9A%E9%81%93%E5%A0%B5%E4%BD%8F%E4%BB%A5%E5%90%8E.mp4)
 
-用三维镜头看转运区的布局、让行位置和绕行路线。车体外观为结构示意。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC5%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%BB%95%E8%BF%87%E4%B8%A4%E6%8E%92%E8%B4%A7%E6%9E%B6.mp4)
+转运区有旁路，窄口没有。镜头跟着车走，看它在两张地图上怎样选择。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC6%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E9%80%9A%E9%81%93%E5%A0%B5%E4%BD%8F%E4%BB%A5%E5%90%8E.mp4)
 
-[试验数据与复现](说明文档/转运区巡检.md) · [录像复现与首版存档](作品演示/README.md)
+[第 6 版试验与复现](说明文档/固定占道绕行.md) · [历版录像](作品演示/README.md)
+
+## 固定货物挡住通道
+
+同一件货物挡在转运区，沿用原策略时，底盘等满 12 秒后退出；打开绕行后，3.3 秒重新规划，78.2 秒按顺序走完四点。货物挡住唯一的窄口时，同一策略不发出继续前进的指令。[五组对照与复现命令](说明文档/固定占道绕行.md)
 
 ## 首版仓库的三组仿真
 

@@ -33,7 +33,8 @@ def generate_launch_description():
     navigation = Node(
         package="inspection_patrol",
         executable="navigator",
-        parameters=[{"map_id": LaunchConfiguration("map_id")}],
+        parameters=[{"map_id": LaunchConfiguration("map_id"),
+                     "replan_on_block": ParameterValue(LaunchConfiguration("replan_on_block"), value_type=bool)}],
         namespace=LaunchConfiguration("namespace"),
         output="screen",
     )
@@ -44,7 +45,8 @@ def generate_launch_description():
                 default_value="/inspection/sim",
                 description="ROS 话题和节点的命名空间；并行会话须互不相同。",
             ),
-            DeclareLaunchArgument("map_id", default_value="warehouse", choices=["warehouse", "transfer"]),
+            DeclareLaunchArgument("map_id", default_value="warehouse", choices=["warehouse", "transfer", "gate"]),
+            DeclareLaunchArgument("replan_on_block", default_value="false", choices=["true", "false"]),
             DeclareLaunchArgument("case", default_value="crossing"),
             DeclareLaunchArgument("output", default_value="/tmp/inspection-run"),
             DeclareLaunchArgument("wall_period", default_value="0.1"),
