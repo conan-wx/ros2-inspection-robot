@@ -1,0 +1,35 @@
+{
+  "case": "crossing",
+  "status": "complete",
+  "runtime": "ROS 2 Humble / rclpy",
+  "steps": 584,
+  "duration_s": 58.3,
+  "distance_m": 26.05542,
+  "min_clearance_m": 0.2354,
+  "sample_dt_s": 0.1,
+  "wait_s": 4.5,
+  "waypoints_reached": 4,
+  "inspections": [
+    {
+      "id": 1,
+      "time_s": 15.9,
+      "position_error_m": 0.0868
+    },
+    {
+      "id": 2,
+      "time_s": 30.9,
+      "position_error_m": 0.0839
+    },
+    {
+      "id": 3,
+      "time_s": 43.5,
+      "position_error_m": 0.0928
+    },
+    {
+      "id": 4,
+      "time_s": 58.3,
+      "position_error_m": 0.0936
+    }
+  ],
+  "map": "transfer"
+}

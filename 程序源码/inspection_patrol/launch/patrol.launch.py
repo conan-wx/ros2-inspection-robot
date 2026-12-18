@@ -16,6 +16,7 @@ def generate_launch_description():
         parameters=[
             {
                 "case": LaunchConfiguration("case"),
+                "map_id": LaunchConfiguration("map_id"),
                 "output": LaunchConfiguration("output"),
                 "drop_scan_at_step": ParameterValue(
                     LaunchConfiguration("drop_scan_at_step"), value_type=int
@@ -32,6 +33,7 @@ def generate_launch_description():
     navigation = Node(
         package="inspection_patrol",
         executable="navigator",
+        parameters=[{"map_id": LaunchConfiguration("map_id")}],
         namespace=LaunchConfiguration("namespace"),
         output="screen",
     )
@@ -42,6 +44,7 @@ def generate_launch_description():
                 default_value="/inspection/sim",
                 description="ROS 话题和节点的命名空间；并行会话须互不相同。",
             ),
+            DeclareLaunchArgument("map_id", default_value="warehouse", choices=["warehouse", "transfer"]),
             DeclareLaunchArgument("case", default_value="crossing"),
             DeclareLaunchArgument("output", default_value="/tmp/inspection-run"),
             DeclareLaunchArgument("wall_period", default_value="0.1"),

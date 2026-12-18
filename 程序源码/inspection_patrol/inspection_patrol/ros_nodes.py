@@ -9,7 +9,7 @@ from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 from .core import (
-    SCENE,
+    load_scene,
     DT,
     DTYPE,
     RANGES,
@@ -36,7 +36,8 @@ def key(msg):
 class Navigator(Node):
     def __init__(self):
         super().__init__("navigator")
-        self.c = Controller()
+        self.map_id = self.declare_parameter("map_id", "warehouse").value
+        self.c = Controller(load_scene(self.map_id))
         self.oo = {}
         self.ss = {}
         self.last = -1
@@ -86,7 +87,7 @@ class Navigator(Node):
             {
                 "stamp_ns": k,
                 "state": self.c.state,
-                "waypoint": min(way + 1, len(SCENE["waypoints"])),
+                "waypoint": min(way + 1, len(self.c.sc["waypoints"])),
                 "arrivals": self.c.arrivals,
                 "wait_s": round(self.c.wait_steps * DT, 3),
             }
@@ -100,6 +101,8 @@ class Navigator(Node):
 class World(Node):
     def __init__(self):
         super().__init__("world")
+        self.map_id = self.declare_parameter("map_id", "warehouse").value
+        self.scene = load_scene(self.map_id)
         self.case = self.declare_parameter("case", "crossing").value
         if self.case not in {"crossing", "empty", "blocked"}:
             raise ValueError("未知工况")
@@ -113,7 +116,7 @@ class World(Node):
         if self.timeout_s <= 0 or self.drop_after < -1:
             raise ValueError("反馈时限应大于零；丢帧步号应为 -1 或非负值")
         self.k = 0
-        self.p = tuple(SCENE["start"])
+        self.p = tuple(self.scene["start"])
         self.prev = (0.0, 0.0)
         self.ack = None
         self.info = None
@@ -140,8 +143,8 @@ class World(Node):
 
     def tick(self):
         t = self.k * DT
-        ob = person(t, self.case)
-        g = body_gap(*self.p[:2], ob)
+        ob = person(t, self.case, self.scene)
+        g = body_gap(*self.p[:2], ob, self.scene)
         if self.ack is not None and self.info is not None:
             self.last_feedback = time.monotonic()
             self.ming = min(self.ming, g)
@@ -180,7 +183,7 @@ class World(Node):
             self.k += 1
             self.info = self.ack = None
             t = self.k * DT
-            ob = person(t, self.case)
+            ob = person(t, self.case, self.scene)
         elif time.monotonic() - self.last_feedback > self.timeout_s:
             self.rows.append(
                 [
@@ -190,7 +193,7 @@ class World(Node):
                     0.0,
                     *[round(i, 6) for i in ob],
                     round(g, 6),
-                    min(4, self.rows[-1][-2] if self.rows else 1),
+                    min(len(self.scene["waypoints"]), self.rows[-1][-2] if self.rows else 1),
                     "feedback_timeout",
                 ]
             )
@@ -216,7 +219,7 @@ class World(Node):
         ls.range_min = 0.0
         ls.range_max = 8.0
         ls.scan_time = DT
-        ls.ranges = scan(self.p, ob)
+        ls.ranges = scan(self.p, ob, self.scene)
         self.od.publish(od)
         if self.drop_after < 0 or self.k < self.drop_after:
             self.ls.publish(ls)
@@ -246,6 +249,8 @@ class World(Node):
                 for i, t, d in info["arrivals"]
             ],
         }
+        if self.map_id != "warehouse":
+            data["map"] = self.map_id
         if state == "feedback_timeout":
             data["feedback_deadline_s"] = self.timeout_s
             data["time_without_feedback_wall_s"] = round(

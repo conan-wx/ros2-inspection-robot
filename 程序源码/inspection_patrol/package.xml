@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>inspection_patrol</name><version>0.3.0</version>
+  <name>inspection_patrol</name><version>0.5.0</version>
   <description>已知二维货架地图中的差速底盘巡检与避障。</description>
   <maintainer email="conan-wx@users.noreply.github.com">conan-wx</maintainer>
   <license>MIT</license><buildtool_depend>ament_python</buildtool_depend>

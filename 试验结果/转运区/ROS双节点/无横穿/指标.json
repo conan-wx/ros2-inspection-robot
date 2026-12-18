@@ -1,0 +1,35 @@
+{
+  "case": "empty",
+  "status": "complete",
+  "runtime": "ROS 2 Humble / rclpy",
+  "steps": 534,
+  "duration_s": 53.3,
+  "distance_m": 26.05174,
+  "min_clearance_m": 0.2354,
+  "sample_dt_s": 0.1,
+  "wait_s": 0.0,
+  "waypoints_reached": 4,
+  "inspections": [
+    {
+      "id": 1,
+      "time_s": 10.9,
+      "position_error_m": 0.0909
+    },
+    {
+      "id": 2,
+      "time_s": 25.9,
+      "position_error_m": 0.084
+    },
+    {
+      "id": 3,
+      "time_s": 38.5,
+      "position_error_m": 0.0928
+    },
+    {
+      "id": 4,
+      "time_s": 53.3,
+      "position_error_m": 0.0936
+    }
+  ],
+  "map": "transfer"
+}

@@ -4,9 +4,17 @@ import argparse, csv, heapq, json, math
 from pathlib import Path
 from importlib.resources import files
 
-SCENE = json.loads(
-    files(__package__).joinpath("scene.json").read_text(encoding="utf-8")
-)
+MAP_FILES = {"warehouse": "scene.json", "transfer": "transfer.json"}
+
+
+def load_scene(map_id):
+    """只接受随包发布的地图，两个 ROS 节点据同一个名称各自加载。"""
+    if map_id not in MAP_FILES:
+        raise ValueError("未知地图：" + str(map_id))
+    return json.loads(files(__package__).joinpath(MAP_FILES[map_id]).read_text(encoding="utf-8"))
+
+
+SCENE = load_scene("warehouse")
 DT = 0.1
 RANGES = tuple(-math.pi + i * math.pi / 60 for i in range(120))
 DTYPE = (
@@ -51,15 +59,16 @@ def static_gap(x, y, scene=SCENE):
 
 def person(t, case, scene=SCENE):
     a, b = scene["crossing"]
+    stop = scene["crossing_stop"]
     if case == "empty":
         return tuple(b)
     if case == "blocked":
-        return (a[0], 1.0)
+        return tuple(stop)
     sf = clamp((t - 0.1) / 1.5, 0.0, 1.0)
     if t < 5.0:
-        return (a[0], a[1] + (1.0 - a[1]) * sf)
+        return tuple(a[i] + (stop[i] - a[i]) * sf for i in (0, 1))
     sf = clamp((t - 5.0) / 3.0, 0.0, 1.0)
-    return (a[0], 1.0 + (b[1] - 1.0) * sf)
+    return tuple(stop[i] + (b[i] - stop[i]) * sf for i in (0, 1))
 
 
 def body_gap(x, y, ob, scene=SCENE):
@@ -307,10 +316,13 @@ def main():
     p.add_argument(
         "--case", choices=["empty", "crossing", "blocked"], default="crossing"
     )
+    p.add_argument("--map", choices=tuple(MAP_FILES), default="warehouse")
     p.add_argument("--output", type=Path)
     a = p.parse_args()
-    a.output = a.output or (Path("复现输出") / a.case)
-    rows, report = run(a.case)
+    a.output = a.output or (Path("复现输出") / (a.case if a.map == "warehouse" else a.map + "-" + a.case))
+    rows, report = run(a.case, scene=load_scene(a.map))
+    if a.map != "warehouse":
+        report["map"] = a.map
     a.output.mkdir(parents=True, exist_ok=True)
     with (a.output / "轨迹.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")

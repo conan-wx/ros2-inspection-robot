@@ -2,9 +2,9 @@ from setuptools import setup
 
 setup(
     name="inspection_patrol",
-    version="0.3.0",
+    version="0.5.0",
     packages=["inspection_patrol"],
-    package_data={"inspection_patrol": ["scene.json"]},
+    package_data={"inspection_patrol": ["scene.json", "transfer.json"]},
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/inspection_patrol"]),
         ("share/inspection_patrol", ["package.xml"]),
