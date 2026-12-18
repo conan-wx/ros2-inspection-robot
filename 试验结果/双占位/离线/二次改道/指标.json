@@ -1,0 +1,134 @@
+{
+  "case": "double",
+  "status": "complete",
+  "steps": 567,
+  "duration_s": 56.6,
+  "distance_m": 23.48915,
+  "min_clearance_m": 0.12258,
+  "sample_dt_s": 0.1,
+  "wait_s": 4.2,
+  "waypoints_reached": 4,
+  "inspections": [
+    {
+      "id": 1,
+      "time_s": 23.2,
+      "position_error_m": 0.0935
+    },
+    {
+      "id": 2,
+      "time_s": 33.5,
+      "position_error_m": 0.0855
+    },
+    {
+      "id": 3,
+      "time_s": 42.0,
+      "position_error_m": 0.0823
+    },
+    {
+      "id": 4,
+      "time_s": 56.6,
+      "position_error_m": 0.0846
+    }
+  ],
+  "replans": [
+    {
+      "time_s": 4.0,
+      "leg": 1,
+      "observation_start_s": 2.0,
+      "observed_box_m": [
+        2.754,
+        2.7,
+        3.246,
+        3.388
+      ],
+      "attempt": 1,
+      "pose_m_rad": [
+        3.0,
+        2.05,
+        1.570796
+      ],
+      "retained_boxes_m": [
+        [
+          2.754,
+          2.7,
+          3.246,
+          3.388
+        ]
+      ],
+      "result": "found",
+      "path_m": [
+        [
+          3.0,
+          2.0500000000000007
+        ],
+        [
+          2.6,
+          2.2
+        ],
+        [
+          2.2,
+          2.6
+        ],
+        [
+          2.8000000000000003,
+          7.4
+        ],
+        [
+          3.0,
+          7.5
+        ]
+      ]
+    },
+    {
+      "time_s": 10.6,
+      "leg": 1,
+      "observation_start_s": 8.6,
+      "observed_box_m": [
+        1.944,
+        3.69,
+        2.422,
+        4.401
+      ],
+      "attempt": 2,
+      "pose_m_rad": [
+        2.258618,
+        3.05068,
+        1.469191
+      ],
+      "retained_boxes_m": [
+        [
+          2.754,
+          2.7,
+          3.246,
+          3.388
+        ],
+        [
+          1.944,
+          3.69,
+          2.422,
+          4.401
+        ]
+      ],
+      "result": "found",
+      "path_m": [
+        [
+          2.2586184726748897,
+          3.0506795240920415
+        ],
+        [
+          1.4000000000000001,
+          3.4000000000000004
+        ],
+        [
+          1.4000000000000001,
+          4.6000000000000005
+        ],
+        [
+          3.0,
+          7.5
+        ]
+      ]
+    }
+  ],
+  "map": "junction"
+}

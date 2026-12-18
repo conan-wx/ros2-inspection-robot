@@ -1,0 +1,5 @@
+[INFO] [navigator-1]: process started with pid [42]
+[INFO] [world-2]: process started with pid [44]
+[world-2] [INFO] [1797610542.925094240] [inspection.sim.world]: blocked: 206 帧 → /work/comparison/junction-double-true-1
+[INFO] [world-2]: process has finished cleanly [pid 44]
+[INFO] [navigator-1]: process has finished cleanly [pid 42]

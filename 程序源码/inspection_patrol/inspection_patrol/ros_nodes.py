@@ -9,17 +9,17 @@ from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 from .core import (
-    load_scene,
+    load_scene, nav_map,
     DT,
-    DTYPE,
+    fields,
     RANGES,
     TERMINAL,
     Controller,
     advance,
-    body_gap,
+    world_gap,
     dist,
-    person,
-    scan,
+    world_obstacles,
+    world_scan,
 )
 
 
@@ -37,7 +37,8 @@ class Navigator(Node):
     def __init__(self):
         super().__init__("navigator")
         self.map_id = self.declare_parameter("map_id", "warehouse").value
-        self.c = Controller(load_scene(self.map_id), self.declare_parameter("replan_on_block", False).value)
+        self.c = Controller(nav_map(load_scene(self.map_id)), self.declare_parameter("replan_on_block", False).value,
+                            self.declare_parameter("max_replans", 1).value)
         self.oo = {}
         self.ss = {}
         self.last = -1
@@ -105,7 +106,7 @@ class World(Node):
         self.map_id = self.declare_parameter("map_id", "warehouse").value
         self.scene = load_scene(self.map_id)
         self.case = self.declare_parameter("case", "crossing").value
-        if self.case not in {"crossing", "empty", "blocked"}:
+        if self.case not in {"crossing", "empty", "blocked", "double"}:
             raise ValueError("未知工况")
         self.out = Path(self.declare_parameter("output", "/tmp/inspection-run").value)
         self.out.mkdir(parents=True, exist_ok=True)
@@ -144,8 +145,8 @@ class World(Node):
 
     def tick(self):
         t = self.k * DT
-        ob = person(t, self.case, self.scene)
-        g = body_gap(*self.p[:2], ob, self.scene)
+        obs = world_obstacles(t, self.case, self.scene)
+        g = world_gap(*self.p[:2], obs, self.scene)
         if self.ack is not None and self.info is not None:
             self.last_feedback = time.monotonic()
             self.ming = min(self.ming, g)
@@ -168,10 +169,11 @@ class World(Node):
                     *[round(i, 7) for i in self.p],
                     round(v, 6),
                     round(w, 6),
-                    *[round(i, 6) for i in ob],
+                    *[round(i, 6) for i in obs[0]],
                     round(g, 6),
                     self.info["waypoint"],
                     state,
+                    *[round(z, 6) for ob in obs[1:] for z in ob],
                 ]
             )
             if state in TERMINAL or state == "invalid_command":
@@ -184,7 +186,7 @@ class World(Node):
             self.k += 1
             self.info = self.ack = None
             t = self.k * DT
-            ob = person(t, self.case, self.scene)
+            obs = world_obstacles(t, self.case, self.scene)
         elif time.monotonic() - self.last_feedback > self.timeout_s:
             self.rows.append(
                 [
@@ -192,10 +194,11 @@ class World(Node):
                     *[round(i, 7) for i in self.p],
                     0.0,
                     0.0,
-                    *[round(i, 6) for i in ob],
+                    *[round(i, 6) for i in obs[0]],
                     round(g, 6),
-                    min(len(self.scene["waypoints"]), self.rows[-1][-2] if self.rows else 1),
+                    min(len(self.scene["waypoints"]), self.rows[-1][9] if self.rows else 1),
                     "feedback_timeout",
+                    *[round(z, 6) for ob in obs[1:] for z in ob],
                 ]
             )
             self.ming = min(self.ming, g)
@@ -220,7 +223,7 @@ class World(Node):
         ls.range_min = 0.0
         ls.range_max = 8.0
         ls.scan_time = DT
-        ls.ranges = scan(self.p, ob, self.scene)
+        ls.ranges = world_scan(self.p, obs, self.scene)
         self.od.publish(od)
         if self.drop_after < 0 or self.k < self.drop_after:
             self.ls.publish(ls)
@@ -232,7 +235,7 @@ class World(Node):
         info = self.info or {"arrivals": [], "wait_s": 0.0}
         with (self.out / "轨迹.csv").open("w", newline="", encoding="utf-8") as f:
             wr = csv.writer(f, lineterminator="\n")
-            wr.writerow(DTYPE)
+            wr.writerow(fields(self.case))
             wr.writerows(self.rows)
         data = {
             "case": self.case,

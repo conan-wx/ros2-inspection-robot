@@ -4,7 +4,7 @@ import argparse, csv, heapq, json, math
 from pathlib import Path
 from importlib.resources import files
 
-MAP_FILES = {"warehouse": "scene.json", "transfer": "transfer.json", "gate": "gate.json"}
+MAP_FILES = {"warehouse": "scene.json", "transfer": "transfer.json", "gate": "gate.json", "junction": "junction.json"}
 
 
 def load_scene(map_id):
@@ -76,6 +76,34 @@ def body_gap(x, y, ob, scene=SCENE):
         min(static_gap(x, y, scene), dist((x, y), ob) - scene["moving_radius"])
         - scene["robot_radius"]
     )
+
+
+def world_obstacles(t, case, scene):
+    """只在世界与记录器侧读取场景真值；导航器接收独立的静态地图。"""
+    if case == "double":
+        if "double_blocks" not in scene:
+            raise ValueError("双占位工况需要 junction 地图")
+        return tuple(tuple(x) for x in scene["double_blocks"])
+    return (person(t, case, scene),)
+
+
+def nav_map(scene):
+    return {k: scene[k] for k in ("bounds", "shelves", "waypoints", "robot_radius")}
+
+
+def world_gap(x, y, obs, scene):
+    return min(body_gap(x, y, ob, scene) for ob in obs)
+
+
+def world_scan(pose, obs, scene):
+    if len(obs) == 1:
+        return scan(pose, obs[0], scene)
+    # 同一束取离车最近的交点。控制器收到 120 个距离，不携带圆心、标签或个数。
+    return [min(col) for col in zip(*(scan(pose, ob, scene) for ob in obs))]
+
+
+def fields(case):
+    return (*DTYPE, "obstacle2_x", "obstacle2_y") if case == "double" else DTYPE
 
 
 def ray_box(x, y, dx, dy, b):
@@ -189,10 +217,10 @@ def route(start, goal, sc=SCENE):
 class Controller:
     """仅用里程计、扫描、已知货架地图和检查点；不读取动态障碍真值。"""
 
-    def __init__(self, scene=SCENE, replan_on_block=False):
+    def __init__(self, scene=SCENE, replan_on_block=False, max_replans=1):
         from .detour import BlockReplanner
-        self.replanner = BlockReplanner() if replan_on_block else None
-        self.sc = scene
+        self.replanner = BlockReplanner(max_replans) if replan_on_block else None
+        self.sc = nav_map(scene)
         self.wp = 0
         self.seg = 1
         self.poly = None
@@ -269,33 +297,34 @@ def advance(pose, v, w, dt=DT):
     )
 
 
-def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False):
-    c = Controller(scene, replan_on_block)
+def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False, max_replans=1):
+    c = Controller(nav_map(scene), replan_on_block, max_replans)
     p = tuple(scene["start"])
     rows = []
     length = 0.0
     mind = math.inf
     for k in range(round(limit / DT) + 1):
         t = k * DT
-        ob = person(t, case, scene)
-        g = body_gap(*p[:2], ob, scene)
+        obs = world_obstacles(t, case, scene)
+        g = world_gap(*p[:2], obs, scene)
         mind = min(mind, g)
         if g < 0:
             c.state = "collision"
         if t >= limit and c.state not in TERMINAL:
             c.state = "timeout"
         wp = c.wp
-        v, w = c.step(t, p, scan(p, ob, scene))
+        v, w = c.step(t, p, world_scan(p, obs, scene))
         rows.append(
             [
                 round(t, 3),
                 *[round(y, 7) for y in p],
                 round(v, 6),
                 round(w, 6),
-                *[round(y, 6) for y in ob],
+                *[round(y, 6) for y in obs[0]],
                 round(g, 6),
                 min(wp + 1, len(scene["waypoints"])),
                 c.state,
+                *[round(z, 6) for ob in obs[1:] for z in ob],
             ]
         )
         if c.state in TERMINAL:
@@ -325,21 +354,22 @@ def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument(
-        "--case", choices=["empty", "crossing", "blocked"], default="crossing"
+        "--case", choices=["empty", "crossing", "blocked", "double"], default="crossing"
     )
     p.add_argument("--map", choices=tuple(MAP_FILES), default="warehouse")
-    p.add_argument("--replan-on-block", action="store_true", help="允许对持续占道作一次局部占据重规划")
+    p.add_argument("--replan-on-block", action="store_true", help="允许对持续占道重新规划（次数见 --max-replans）")
+    p.add_argument("--max-replans", type=int, choices=(1,2), default=1, help="同一检查点的占位规划次数上限；需同时开启 --replan-on-block")
     p.add_argument("--output", type=Path)
     a = p.parse_args()
     stem = a.case if a.map == "warehouse" else a.map + "-" + a.case
-    a.output = a.output or Path("复现输出") / (stem + ("-detour" if a.replan_on_block else ""))
-    rows, report = run(a.case, scene=load_scene(a.map), replan_on_block=a.replan_on_block)
+    a.output = a.output or Path("复现输出") / (stem + (("-detour2" if a.max_replans==2 else "-detour") if a.replan_on_block else ""))
+    rows, report = run(a.case, scene=load_scene(a.map), replan_on_block=a.replan_on_block, max_replans=a.max_replans)
     if a.map != "warehouse":
         report["map"] = a.map
     a.output.mkdir(parents=True, exist_ok=True)
     with (a.output / "轨迹.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(DTYPE)
+        writer.writerow(fields(a.case))
         writer.writerows(rows)
     (a.output / "指标.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

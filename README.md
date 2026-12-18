@@ -1,24 +1,28 @@
 # 移动机器人多点巡检与避障
 
-差速底盘在货架之间依次巡检四个点。路线按静态地图规划，前方被占用时先停车，通道清空后再走。默认等待满 12 秒就结束本轮任务。打开第 6 版的绕行选项后，底盘可在持续占道时尝试一次改道；找不到旁路就继续停车。
+差速小车在货架之间巡检四个点，车头激光测距，里程计记录位置。遇到占道货物时，默认停车等待；也可以让小车保留已经看到的占位框，为同一巡检点最多重算两次路线。
 
 ## 演示视频
 
-第 6 版，2560 × 1440，无音轨。下方是缩略预览，点图可打开完整 MP4。
+第 7 版，2560 × 1440，无音轨。下方是缩略预览，点图可打开完整 MP4。
 
-### 原生仿真：固定占道对照
+### 原生仿真：一次绕行与两次绕行
 
-[![原生仿真：固定占道对照的预览](作品演示/第6版/原生仿真/固定占道对照预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC6%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E5%9B%BA%E5%AE%9A%E5%8D%A0%E9%81%93%E5%AF%B9%E7%85%A7.mp4)
+[![原生仿真：一次绕行与两次绕行的预览](作品演示/第7版/原生仿真/一次绕行与两次绕行预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC7%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E4%B8%80%E6%AC%A1%E7%BB%95%E8%A1%8C%E4%B8%8E%E4%B8%A4%E6%AC%A1%E7%BB%95%E8%A1%8C.mp4)
 
-同一处占道，原策略等到超时；开启绕行的小车先停车，再从货架东侧绕回巡检路线。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC6%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E5%9B%BA%E5%AE%9A%E5%8D%A0%E9%81%93%E5%AF%B9%E7%85%A7.mp4)
+同一起点、同一对货物。左边只能绕一次，右边的小车保留了第一件货的占位框，还能再算一条路。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC7%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E4%B8%80%E6%AC%A1%E7%BB%95%E8%A1%8C%E4%B8%8E%E4%B8%A4%E6%AC%A1%E7%BB%95%E8%A1%8C.mp4)
 
-### 三维短片：通道堵住以后
+### 三维短片：旁路也被堵住以后
 
-[![三维短片：通道堵住以后的预览](作品演示/第6版/三维短片/通道堵住以后预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC6%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E9%80%9A%E9%81%93%E5%A0%B5%E4%BD%8F%E4%BB%A5%E5%90%8E.mp4)
+[![三维短片：旁路也被堵住以后的预览](作品演示/第7版/三维短片/旁路也被堵住以后预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC7%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E6%97%81%E8%B7%AF%E4%B9%9F%E8%A2%AB%E5%A0%B5%E4%BD%8F%E4%BB%A5%E5%90%8E.mp4)
 
-转运区有旁路，窄口没有。镜头跟着车走，看它在两张地图上怎样选择。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC6%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E9%80%9A%E9%81%93%E5%A0%B5%E4%BD%8F%E4%BB%A5%E5%90%8E.mp4)
+镜头跟到岔口，看小车怎样绕开第二件货。最后切换到一张没有旁路的窄门地图。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC7%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E6%97%81%E8%B7%AF%E4%B9%9F%E8%A2%AB%E5%A0%B5%E4%BD%8F%E4%BB%A5%E5%90%8E.mp4)
 
-[第 6 版试验与复现](说明文档/固定占道绕行.md) · [历版录像](作品演示/README.md)
+[第 7 版试验与复现](说明文档/两处占道.md) · [历版录像](作品演示/README.md)
+
+## 两处货物挡路
+
+第一件货挡在去第一个巡检点的直路上，第二件挡在第一次算出的旁路上。两组都在 4.0 s 改道。允许再试一次的小车在 10.6 s 算出第二条旁路，56.6 s 完成四点；只能改一次的小车停在第二件货前，20.5 s 超时退出，一个点也没到。 [试验与复现](说明文档/两处占道.md)
 
 ## 固定货物挡住通道
 

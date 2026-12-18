@@ -1,0 +1,41 @@
+{
+  "case": "blocked",
+  "status": "blocked",
+  "steps": 136,
+  "duration_s": 13.5,
+  "distance_m": 0.702,
+  "min_clearance_m": 0.408,
+  "sample_dt_s": 0.1,
+  "wait_s": 12.0,
+  "waypoints_reached": 0,
+  "inspections": [],
+  "replans": [
+    {
+      "time_s": 3.6,
+      "leg": 1,
+      "observation_start_s": 1.6,
+      "observed_box_m": [
+        0.708,
+        2.35,
+        1.292,
+        3.07
+      ],
+      "attempt": 1,
+      "pose_m_rad": [
+        1.0,
+        1.702,
+        1.570796
+      ],
+      "retained_boxes_m": [
+        [
+          0.708,
+          2.35,
+          1.292,
+          3.07
+        ]
+      ],
+      "result": "no_path"
+    }
+  ],
+  "map": "gate"
+}

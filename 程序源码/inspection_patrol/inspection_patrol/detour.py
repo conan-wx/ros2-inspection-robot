@@ -27,9 +27,12 @@ def observed_box(pose, ranges, angles, scene):
 
 
 class BlockReplanner:
-    def __init__(self):
+    def __init__(self, max_replans=1):
+        if max_replans not in (1, 2):
+            raise ValueError("同一目标只支持一次或两次改道")
+        self.limit = max_replans
+        self.leg, self.boxes = None, []
         self.since, self.first, self.last_t = None, None, None
-        self.tried_leg = None
         self.events = []
 
     def clear_observation(self):
@@ -37,10 +40,17 @@ class BlockReplanner:
 
     def sample(self, stamp, pose, ranges, angles, scene, leg, goal):
         from .core import route, linefree
-        if self.tried_leg == leg:
+        if self.leg != leg:
+            self.clear_observation()
+            self.leg, self.boxes = leg, []
+        if len(self.boxes) >= self.limit:
             return None
         box = observed_box(pose, ranges, angles, scene)
-        if box is None:
+        # 两个外推矩形间净距不足 0.16 m 时无法有把握地区分，按同处占位处理。
+        # 该判断只做几何关联：相邻货物可能被合并，视角差异大也可能把同物分开。
+        if box is None or any(math.hypot(max(0, old[0]-box[2], box[0]-old[2]),
+                                         max(0, old[1]-box[3], box[1]-old[3])) <= .16
+                              for old in self.boxes):
             self.clear_observation()
             return None
         if (self.first is None or max(abs(a - b) for a,b in zip(box, self.first)) > .06
@@ -49,11 +59,14 @@ class BlockReplanner:
         self.last_t = stamp
         if stamp - self.since < 2.0 - 1e-7:
             return None
-        self.tried_leg = leg
+        self.boxes.append(box)
         event = {"time_s": round(stamp,3), "leg": leg + 1, "observation_start_s": round(self.since,3),
                  "observed_box_m": list(box)}
+        if self.limit == 2:
+            event.update(attempt=len(self.boxes), pose_m_rad=[round(v, 6) for v in pose],
+                         retained_boxes_m=[list(b) for b in self.boxes])
         self.events.append(event)
-        layer = dict(scene, shelves=[*scene["shelves"],box])
+        layer = dict(scene, shelves=[*scene["shelves"],*self.boxes])
         try:
             path = route(pose[:2], goal, layer)
             if len(path) < 2 or not all(linefree(a,b,layer) for a,b in zip(path,path[1:])):

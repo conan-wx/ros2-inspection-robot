@@ -1,0 +1,5 @@
+[INFO] [navigator-1]: process started with pid [67]
+[INFO] [world-2]: process started with pid [69]
+[world-2] [INFO] [1797610554.313125522] [inspection.sim.world]: complete: 567 帧 → /work/comparison/junction-double-true-2
+[INFO] [world-2]: process has finished cleanly [pid 69]
+[INFO] [navigator-1]: process has finished cleanly [pid 67]

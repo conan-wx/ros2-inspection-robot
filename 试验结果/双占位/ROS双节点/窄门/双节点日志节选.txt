@@ -1,0 +1,5 @@
+[INFO] [navigator-1]: process started with pid [92]
+[INFO] [world-2]: process started with pid [94]
+[world-2] [INFO] [1797610560.534846841] [inspection.sim.world]: blocked: 136 帧 → /work/comparison/gate-blocked-true-2
+[INFO] [world-2]: process has finished cleanly [pid 94]
+[INFO] [navigator-1]: process has finished cleanly [pid 92]
