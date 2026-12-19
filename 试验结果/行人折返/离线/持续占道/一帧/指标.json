@@ -1,0 +1,24 @@
+{
+  "case": "walk_stay",
+  "status": "blocked",
+  "steps": 140,
+  "duration_s": 13.9,
+  "distance_m": 0.95,
+  "min_clearance_m": 0.41,
+  "sample_dt_s": 0.1,
+  "wait_s": 12.0,
+  "waypoints_reached": 0,
+  "inspections": [],
+  "release_frames": 1,
+  "release_events": [
+    {
+      "event": "stop",
+      "time_s": 2.0
+    },
+    {
+      "event": "timeout",
+      "time_s": 13.9
+    }
+  ],
+  "map": "junction"
+}

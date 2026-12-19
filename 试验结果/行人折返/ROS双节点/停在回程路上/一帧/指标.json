@@ -1,0 +1,49 @@
+{
+  "case": "walk_park",
+  "status": "blocked",
+  "runtime": "ROS 2 Humble / rclpy",
+  "steps": 504,
+  "duration_s": 50.3,
+  "distance_m": 16.87792,
+  "min_clearance_m": 0.25938,
+  "sample_dt_s": 0.1,
+  "wait_s": 14.7,
+  "waypoints_reached": 3,
+  "inspections": [
+    {
+      "id": 1,
+      "time_s": 15.1,
+      "position_error_m": 0.0828
+    },
+    {
+      "id": 2,
+      "time_s": 25.6,
+      "position_error_m": 0.0894
+    },
+    {
+      "id": 3,
+      "time_s": 34.1,
+      "position_error_m": 0.0823
+    }
+  ],
+  "release_frames": 1,
+  "release_events": [
+    {
+      "event": "stop",
+      "time_s": 2.0
+    },
+    {
+      "event": "restart",
+      "time_s": 4.7
+    },
+    {
+      "event": "stop",
+      "time_s": 38.4
+    },
+    {
+      "event": "timeout",
+      "time_s": 50.3
+    }
+  ],
+  "map": "junction"
+}

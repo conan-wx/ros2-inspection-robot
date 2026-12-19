@@ -12,7 +12,7 @@ from .core import (
     load_scene, nav_map,
     DT,
     fields,
-    RANGES,
+    RANGES, WALK_CASES,
     TERMINAL,
     Controller,
     advance,
@@ -38,7 +38,8 @@ class Navigator(Node):
         super().__init__("navigator")
         self.map_id = self.declare_parameter("map_id", "warehouse").value
         self.c = Controller(nav_map(load_scene(self.map_id)), self.declare_parameter("replan_on_block", False).value,
-                            self.declare_parameter("max_replans", 1).value)
+                            self.declare_parameter("max_replans", 1).value, self.declare_parameter("clear_frames", 1).value,
+                            self.declare_parameter("record_release", False).value)
         self.oo = {}
         self.ss = {}
         self.last = -1
@@ -92,6 +93,8 @@ class Navigator(Node):
                 "arrivals": self.c.arrivals,
                 **({"replans": self.c.replanner.events} if self.c.replanner is not None else {}),
                 "wait_s": round(self.c.wait_steps * DT, 3),
+                **({"observation": self.c.observation, "release_frames": self.c.gate.frames,
+                    "release_events": self.c.gate.events} if self.c.record_release else {}),
             }
         )
         self.cached = cmd, msg
@@ -106,7 +109,7 @@ class World(Node):
         self.map_id = self.declare_parameter("map_id", "warehouse").value
         self.scene = load_scene(self.map_id)
         self.case = self.declare_parameter("case", "crossing").value
-        if self.case not in {"crossing", "empty", "blocked", "double"}:
+        if self.case not in {"crossing", "empty", "blocked", "double", *WALK_CASES}:
             raise ValueError("未知工况")
         self.out = Path(self.declare_parameter("output", "/tmp/inspection-run").value)
         self.out.mkdir(parents=True, exist_ok=True)
@@ -122,6 +125,7 @@ class World(Node):
         self.prev = (0.0, 0.0)
         self.ack = None
         self.info = None
+        self.last_paired_info = None
         self.done = False
         self.length = 0.0
         self.ming = math.inf
@@ -148,6 +152,7 @@ class World(Node):
         obs = world_obstacles(t, self.case, self.scene)
         g = world_gap(*self.p[:2], obs, self.scene)
         if self.ack is not None and self.info is not None:
+            self.last_paired_info = self.info
             self.last_feedback = time.monotonic()
             self.ming = min(self.ming, g)
             v, w = self.ack.linear.x, self.ack.angular.z
@@ -174,6 +179,7 @@ class World(Node):
                     self.info["waypoint"],
                     state,
                     *[round(z, 6) for ob in obs[1:] for z in ob],
+                    *(self.info["observation"] if self.case in WALK_CASES else []),
                 ]
             )
             if state in TERMINAL or state == "invalid_command":
@@ -199,6 +205,7 @@ class World(Node):
                     min(len(self.scene["waypoints"]), self.rows[-1][9] if self.rows else 1),
                     "feedback_timeout",
                     *[round(z, 6) for ob in obs[1:] for z in ob],
+                    *([-1, 0, "no_feedback"] if self.case in WALK_CASES else []),
                 ]
             )
             self.ming = min(self.ming, g)
@@ -232,7 +239,8 @@ class World(Node):
         self.timer.cancel()
         self.done = True
         self.status = state
-        info = self.info or {"arrivals": [], "wait_s": 0.0}
+        # 当前拍可能只有速度或只有状态。超时只归档最后真正配对的那一拍。
+        info = (self.last_paired_info if state == "feedback_timeout" else self.info) or {"arrivals": [], "wait_s": 0.0}
         with (self.out / "轨迹.csv").open("w", newline="", encoding="utf-8") as f:
             wr = csv.writer(f, lineterminator="\n")
             wr.writerow(fields(self.case))
@@ -253,6 +261,9 @@ class World(Node):
                 for i, t, d in info["arrivals"]
             ],
         }
+        if "release_frames" in info and (self.case in WALK_CASES or info["release_frames"] != 1):
+            data["release_frames"] = info["release_frames"]
+            data["release_events"] = info["release_events"]
         if "replans" in info:
             data["replans"] = info["replans"]
         if self.map_id != "warehouse":

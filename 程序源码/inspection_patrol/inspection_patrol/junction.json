@@ -5,5 +5,6 @@
   "waypoints": [[3.0, 7.5], [8.1, 7.6], [7.7, 4.3], [1.0, 1.1]],
   "robot_radius": 0.24, "moving_radius": 0.30,
   "crossing": [[0.6, 3.0], [0.5, 4.5]], "crossing_stop": [3.0, 3.0],
+  "walker_origin": [3.0, 3.0],
   "double_blocks": [[3.0, 3.0], [2.1, 4.0]]
 }

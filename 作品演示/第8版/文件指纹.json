@@ -1,0 +1,27 @@
+{
+  "说明": "对地图、两部短片实际读取的六条 ROS 双节点轨迹、制作脚本、场景及发布媒体逐文件计算 SHA-256。",
+  "sha256": {
+    "作品演示/第8版/三维短片/出帧.py": "41a8e7778687718722583ba0c6cdaecc7eca599c45a9c82dbf8ab9c851c95949",
+    "作品演示/第8版/三维短片/图签.py": "39eade8f278afdc3a2645cc8ec61fc61c0705540b8d49fcef6a0b44a19a41fb8",
+    "作品演示/第8版/三维短片/核对坐标.py": "8dca69ef88c3e637886e2b4a721b1871596520d678d3169826b9565f2b585f4c",
+    "作品演示/第8版/三维短片/等三拍.blend": "d2ecad194d1a1944ca482d7a90060dc87fa106e0a580fcc3c38649b47def3106",
+    "作品演示/第8版/三维短片/等三拍.mp4": "67efe906ccbca0fa93e4886fa5d6ed04041ecaba6be1f261a4f92eb2dba71a2e",
+    "作品演示/第8版/三维短片/等三拍预览.webp": "a70b6812a6bdedb8626bad42f821e31deddd9d46c4dc5698c396816be311326d",
+    "作品演示/第8版/三维短片/跟拍.py": "170208ed4f253457c03d00ed9bbc7270b710f0869294d1731ffc809fa7e3cc1b",
+    "作品演示/第8版/三维短片/车与行人.py": "f74d145f2ee208a3a84d84aab11627d40f2d7eacfa7279e4adca355d77d8bddc",
+    "作品演示/第8版/原生仿真/一拍和三拍.mp4": "63010c1a01fddda8d2bb8218c8edb5ce99a7e20768818774290a4ec957e4a697",
+    "作品演示/第8版/原生仿真/一拍和三拍预览.webp": "580111ead88746ff7a0eb78363fa8facb6af0cf1faa06c7e0b3d26eb3a9ec00b",
+    "作品演示/第8版/原生仿真/双车回放.py": "bdae2b435ae419984952921ea53a4d5cfc1fcca0448ada2e86ab83715d4c4f9e",
+    "作品演示/第8版/核对影片.py": "70ae6652e50d449f08471a1f6ec85bc58336b3e290627a319bb7eca9271df07e",
+    "作品演示/第8版/渲染两片.sh": "215730aed827e07a9024179143240b9f9cdb221e7c9a635126718f3f68a61386",
+    "作品演示/第8版/画面组件.py": "437f079e56d217548fe03f32e82c575904753f743d0e21ecf6fa2ac8c336d045",
+    "作品演示/第8版/读轨迹.py": "636d23a924a1ce77aa4f0a62a190061d64adac0cb4f965d2fc1773d7dc3e5aec",
+    "程序源码/inspection_patrol/inspection_patrol/junction.json": "45fb6cc944ffb9ce0a1d7ef39470423cd32d7f5386e57f2664f09b8d4d21fd87",
+    "试验结果/行人折返/ROS双节点/持续占道/一帧/轨迹.csv": "2a3486b0d5e79f3c62c655fca109a62d21440014e0b9d560dea33b76b05da8af",
+    "试验结果/行人折返/ROS双节点/持续占道/三帧/轨迹.csv": "2a3486b0d5e79f3c62c655fca109a62d21440014e0b9d560dea33b76b05da8af",
+    "试验结果/行人折返/ROS双节点/直接离开/一帧/轨迹.csv": "8588bcf8d6f24c29c183d72840ea13681537d62e157d05f9b2e43c8981083a77",
+    "试验结果/行人折返/ROS双节点/直接离开/三帧/轨迹.csv": "6e6267f5fe2105a63b77569ff483dd4d33da6a3ceab515c7b9c27ffb6a4a09f9",
+    "试验结果/行人折返/ROS双节点/短暂折返/一帧/轨迹.csv": "0be00ca6ff1205c13b45dafefb1e609bb5dc4746c4bac0ec69eb6965e665ff47",
+    "试验结果/行人折返/ROS双节点/短暂折返/三帧/轨迹.csv": "f1166f8ca2ee68f891e51e99425dfe4550df89b00a2f64e6cf97fa48002845a7"
+  }
+}

@@ -4,6 +4,9 @@ import argparse, csv, heapq, json, math
 from pathlib import Path
 from importlib.resources import files
 
+from .release import ClearToGo
+from .walker import CASES as WALK_CASES, walker_xy
+
 MAP_FILES = {"warehouse": "scene.json", "transfer": "transfer.json", "gate": "gate.json", "junction": "junction.json"}
 
 
@@ -80,6 +83,8 @@ def body_gap(x, y, ob, scene=SCENE):
 
 def world_obstacles(t, case, scene):
     """只在世界与记录器侧读取场景真值；导航器接收独立的静态地图。"""
+    if case in WALK_CASES:
+        return (walker_xy(t,case,scene),)
     if case == "double":
         if "double_blocks" not in scene:
             raise ValueError("双占位工况需要 junction 地图")
@@ -103,6 +108,8 @@ def world_scan(pose, obs, scene):
 
 
 def fields(case):
+    if case in WALK_CASES:
+        return (*DTYPE, "corridor_hit", "clear_count", "release_state")
     return (*DTYPE, "obstacle2_x", "obstacle2_y") if case == "double" else DTYPE
 
 
@@ -217,8 +224,13 @@ def route(start, goal, sc=SCENE):
 class Controller:
     """仅用里程计、扫描、已知货架地图和检查点；不读取动态障碍真值。"""
 
-    def __init__(self, scene=SCENE, replan_on_block=False, max_replans=1):
+    def __init__(self, scene=SCENE, replan_on_block=False, max_replans=1, clear_frames=1, record_release=False):
         from .detour import BlockReplanner
+        self.gate = ClearToGo(clear_frames)
+        self.record_release = record_release or clear_frames != 1
+        if replan_on_block and clear_frames != 1:
+            raise ValueError("本次三帧起步试验不与绕行叠加")
+        self.observation = [-1, 0, "none"]
         self.replanner = BlockReplanner(max_replans) if replan_on_block else None
         self.sc = nav_map(scene)
         self.wp = 0
@@ -232,6 +244,7 @@ class Controller:
         self.wait_steps = 0
 
     def step(self, t, pose, ranges, dt=DT):
+        self.observation = [-1, 0, "none"]
         if self.state in TERMINAL:
             return 0.0, 0.0
         x, y, yaw = pose
@@ -267,7 +280,17 @@ class Controller:
             0 < rr * math.cos(a) < limit and abs(rr * math.sin(a)) < 0.275
             for a, rr in zip(RANGES, ranges)
         )
-        if hazard and abs(err) < 0.70:
+        wants_stop = hazard and abs(err) < 0.70
+        if self.record_release:
+            valid = len(ranges) == len(RANGES) and all(math.isfinite(r) and r >= 0 for r in ranges)
+            # 一帧是第7版原有的停车逻辑；记录器只旁听，不能改动它的速度或超时。
+            if self.gate.frames == 3:
+                occupied = hazard if self.gate.since is not None else wants_stop
+                wants_stop = self.gate.observe(t, occupied, valid, dt)
+            else:
+                self.gate.observe(t, wants_stop, valid, dt)
+            self.observation = [int(hazard), self.gate.count, self.gate.decision]
+        if wants_stop:
             self.v = 0.0
             self.wait += dt
             self.wait_steps += 1
@@ -275,7 +298,8 @@ class Controller:
                 path = self.replanner.sample(t, pose, ranges, RANGES, self.sc, self.wp, goal)
                 if path is not None:
                     self.poly, self.seg = path, 1
-            self.state = "blocked" if self.wait >= 12.0 - 1e-7 else "yield"
+            expired = (self.gate.decision == "expired" if self.gate.frames == 3 else self.wait >= 12.0-1e-7)
+            self.state = "blocked" if expired else "yield"
             return 0.0, 0.0
         if self.replanner is not None:
             self.replanner.clear_observation()
@@ -297,8 +321,8 @@ def advance(pose, v, w, dt=DT):
     )
 
 
-def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False, max_replans=1):
-    c = Controller(nav_map(scene), replan_on_block, max_replans)
+def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False, max_replans=1, clear_frames=1):
+    c = Controller(nav_map(scene), replan_on_block, max_replans, clear_frames, case in WALK_CASES)
     p = tuple(scene["start"])
     rows = []
     length = 0.0
@@ -325,6 +349,7 @@ def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False, max_re
                 min(wp + 1, len(scene["waypoints"])),
                 c.state,
                 *[round(z, 6) for ob in obs[1:] for z in ob],
+                *(c.observation if case in WALK_CASES else []),
             ]
         )
         if c.state in TERMINAL:
@@ -346,6 +371,9 @@ def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False, max_re
             {"id": i, "time_s": t, "position_error_m": d} for i, t, d in c.arrivals
         ],
     }
+    if case in WALK_CASES or clear_frames != 1:
+        report["release_frames"] = clear_frames
+        report["release_events"] = c.gate.events
     if c.replanner is not None:
         report["replans"] = c.replanner.events
     return rows, report
@@ -354,16 +382,17 @@ def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False, max_re
 def main():
     p = argparse.ArgumentParser()
     p.add_argument(
-        "--case", choices=["empty", "crossing", "blocked", "double"], default="crossing"
+        "--case", choices=["empty", "crossing", "blocked", "double", *WALK_CASES], default="crossing"
     )
     p.add_argument("--map", choices=tuple(MAP_FILES), default="warehouse")
     p.add_argument("--replan-on-block", action="store_true", help="允许对持续占道重新规划（次数见 --max-replans）")
     p.add_argument("--max-replans", type=int, choices=(1,2), default=1, help="同一检查点的占位规划次数上限；需同时开启 --replan-on-block")
+    p.add_argument("--clear-frames", type=int, choices=(1,3), default=1, help="停车后起步所需连续净空帧数")
     p.add_argument("--output", type=Path)
     a = p.parse_args()
     stem = a.case if a.map == "warehouse" else a.map + "-" + a.case
-    a.output = a.output or Path("复现输出") / (stem + (("-detour2" if a.max_replans==2 else "-detour") if a.replan_on_block else ""))
-    rows, report = run(a.case, scene=load_scene(a.map), replan_on_block=a.replan_on_block, max_replans=a.max_replans)
+    a.output = a.output or Path("复现输出") / (stem + (("-detour2" if a.max_replans==2 else "-detour") if a.replan_on_block else "") + ("-clear3" if a.clear_frames == 3 else ""))
+    rows, report = run(a.case, scene=load_scene(a.map), replan_on_block=a.replan_on_block, max_replans=a.max_replans, clear_frames=a.clear_frames)
     if a.map != "warehouse":
         report["map"] = a.map
     a.output.mkdir(parents=True, exist_ok=True)

@@ -4,21 +4,25 @@
 
 ## 演示视频
 
-第 7 版，2560 × 1440，无音轨。下方是缩略预览，点图可打开完整 MP4。
+第 8 版，2560 × 1440，无音轨。点预览可以打开完整 MP4。
 
-### 原生仿真：一次绕行与两次绕行
+### 原生仿真：一拍和三拍
 
-[![原生仿真：一次绕行与两次绕行的预览](作品演示/第7版/原生仿真/一次绕行与两次绕行预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC7%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E4%B8%80%E6%AC%A1%E7%BB%95%E8%A1%8C%E4%B8%8E%E4%B8%A4%E6%AC%A1%E7%BB%95%E8%A1%8C.mp4)
+[![一拍和三拍的预览](作品演示/第8版/原生仿真/一拍和三拍预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC8%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E4%B8%80%E6%8B%8D%E5%92%8C%E4%B8%89%E6%8B%8D.mp4)
 
-同一起点、同一对货物。左边只能绕一次，右边的小车保留了第一件货的占位框，还能再算一条路。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC7%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E4%B8%80%E6%AC%A1%E7%BB%95%E8%A1%8C%E4%B8%8E%E4%B8%A4%E6%AC%A1%E7%BB%95%E8%A1%8C.mp4)
+同一个行人走开又折返。左边的小车看见第一拍净空便起步，右边在等第三拍。画面取自 ROS 2 Humble 双节点的逐帧记录。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC8%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E4%B8%80%E6%8B%8D%E5%92%8C%E4%B8%89%E6%8B%8D.mp4)
 
-### 三维短片：旁路也被堵住以后
+### 三维短片：等三拍
 
-[![三维短片：旁路也被堵住以后的预览](作品演示/第7版/三维短片/旁路也被堵住以后预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC7%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E6%97%81%E8%B7%AF%E4%B9%9F%E8%A2%AB%E5%A0%B5%E4%BD%8F%E4%BB%A5%E5%90%8E.mp4)
+[![等三拍的预览](作品演示/第8版/三维短片/等三拍预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC8%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%AD%89%E4%B8%89%E6%8B%8D.mp4)
 
-镜头跟到岔口，看小车怎样绕开第二件货。最后切换到一张没有旁路的窄门地图。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC7%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E6%97%81%E8%B7%AF%E4%B9%9F%E8%A2%AB%E5%A0%B5%E4%BD%8F%E4%BB%A5%E5%90%8E.mp4)
+镜头贴近车头的激光走廊：前两拍没扫到人，第三拍人又回来了。片尾换到另一组始终占道的试验。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC8%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%AD%89%E4%B8%89%E6%8B%8D.mp4)
 
-[第 7 版试验与复现](说明文档/两处占道.md) · [历版录像](作品演示/README.md)
+[试验与复现](说明文档/行人折返.md) · [两片的重放方法](作品演示/第8版/如何重放.md) · [历版录像](作品演示/README.md)
+
+## 行人走开又折返
+
+同一条行人轨迹，两种起步规则。一帧组前移 6 cm 后再次停车；三帧组原地等到 7.2 s，随后和一帧组一样走完四个点。行人一直占道时，两组都在 13.9 s 退出，没有到达任何检查点。三帧确认是可选项，默认策略不变。这里记录的是仿真中的起步时机，未测得净距改善，也没有实车测试。
 
 ## 两处货物挡路
 

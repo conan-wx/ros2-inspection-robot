@@ -1,0 +1,45 @@
+{
+  "case": "walk_return",
+  "status": "complete",
+  "steps": 513,
+  "duration_s": 51.2,
+  "distance_m": 22.11194,
+  "min_clearance_m": 0.25938,
+  "sample_dt_s": 0.1,
+  "wait_s": 5.2,
+  "waypoints_reached": 4,
+  "inspections": [
+    {
+      "id": 1,
+      "time_s": 17.6,
+      "position_error_m": 0.0828
+    },
+    {
+      "id": 2,
+      "time_s": 28.1,
+      "position_error_m": 0.0894
+    },
+    {
+      "id": 3,
+      "time_s": 36.6,
+      "position_error_m": 0.0823
+    },
+    {
+      "id": 4,
+      "time_s": 51.2,
+      "position_error_m": 0.0846
+    }
+  ],
+  "release_frames": 3,
+  "release_events": [
+    {
+      "event": "stop",
+      "time_s": 2.0
+    },
+    {
+      "event": "restart",
+      "time_s": 7.2
+    }
+  ],
+  "map": "junction"
+}
