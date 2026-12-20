@@ -8,6 +8,7 @@ from geometry_msgs.msg import TwistStamped
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
+from .transport import ScanOffers, Trace
 from .core import (
     load_scene, nav_map,
     DT,
@@ -40,6 +41,11 @@ class Navigator(Node):
         self.c = Controller(nav_map(load_scene(self.map_id)), self.declare_parameter("replan_on_block", False).value,
                             self.declare_parameter("max_replans", 1).value, self.declare_parameter("clear_frames", 1).value,
                             self.declare_parameter("record_release", False).value)
+        self.trace = None
+        enabled = self.declare_parameter("trace_transport", False).value
+        folder = self.declare_parameter("trace_output", "/tmp/inspection-run").value
+        if enabled:
+            self.trace = Trace(folder, "导航.csv")
         self.oo = {}
         self.ss = {}
         self.last = -1
@@ -51,6 +57,10 @@ class Navigator(Node):
 
     def add(self, m, d):
         k = key(m)
+        channel = "odom" if d is self.oo else "scan"
+        if self.trace:
+            relation = "old" if k < self.last else "cached" if self.cached and k == self.last else "pending"
+            self.trace.add(channel+"_arrival", round(k/(DT*1e9)), k, detail=relation)
         if k < self.last:
             return
         if k == self.last and self.cached:
@@ -97,6 +107,9 @@ class Navigator(Node):
                     "release_events": self.c.gate.events} if self.c.record_release else {}),
             }
         )
+        if self.trace:
+            self.trace.add("controller_step", round(k/(DT*1e9)), k, v=v,w=w,
+                           paired_clear_count=self.c.observation[1] if self.c.record_release else "")
         self.cached = cmd, msg
         self.last = k
         self.cmd.publish(cmd)
@@ -117,6 +130,14 @@ class World(Node):
         if not 0.001 <= self.period <= 1.0:
             raise ValueError("wall_period 须在 0.001 与 1 秒之间")
         self.drop_after = int(self.declare_parameter("drop_scan_at_step", -1).value)
+        target = self.declare_parameter("hold_scan_step", -1).value
+        hold = self.declare_parameter("hold_scan_offers", 0).value
+        extra = self.declare_parameter("repeat_release", False).value
+        if target >= 0 and self.drop_after >= 0:
+            raise ValueError("有界暂扣和永久缺测不能同时指定")
+        self.offers = ScanOffers(target, hold, extra)
+        self.trace = Trace(self.out, "传输.csv") if self.declare_parameter("trace_transport",False).value else None
+        self.paired_step = -1
         self.timeout_s = float(self.declare_parameter("feedback_deadline", 20.0).value)
         if self.timeout_s <= 0 or self.drop_after < -1:
             raise ValueError("反馈时限应大于零；丢帧步号应为 -1 或非负值")
@@ -138,21 +159,36 @@ class World(Node):
         self.create_subscription(String, "mission_status", self.on_info, 5)
         self.timer = self.create_timer(self.period, self.tick)
 
+    def record(self, event, stamp=None, **kw):
+        if not self.trace:
+            return
+        stamp = round(self.k*DT*1e9) if stamp is None else stamp
+        previous = (self.last_paired_info or {}).get("observation")
+        self.trace.add(event,self.k,stamp,x=round(self.p[0],7),y=round(self.p[1],7),yaw=round(self.p[2],7),
+                       cmd_match=int(self.ack is not None),status_match=int(self.info is not None),
+                       last_clear_count=previous[1] if previous else "", last_paired_step=self.paired_step,**kw)
+
     def on_cmd(self, m):
         if key(m) == round(self.k * DT * 1e9):
             self.ack = m.twist
+        self.record("cmd_arrival",key(m),v=m.twist.linear.x, w=m.twist.angular.z)
 
     def on_info(self, m):
         msg = json.loads(m.data)
         if msg["stamp_ns"] == round(self.k * DT * 1e9):
             self.info = msg
+        self.record("status_arrival",msg["stamp_ns"])
 
     def tick(self):
         t = self.k * DT
         obs = world_obstacles(t, self.case, self.scene)
         g = world_gap(*self.p[:2], obs, self.scene)
         if self.ack is not None and self.info is not None:
+            obs_record = self.info.get("observation")
+            self.record("apply",paired_clear_count=obs_record[1] if obs_record else "",
+                        v=self.ack.linear.x,w=self.ack.angular.z)
             self.last_paired_info = self.info
+            self.paired_step = self.k
             self.last_feedback = time.monotonic()
             self.ming = min(self.ming, g)
             v, w = self.ack.linear.x, self.ack.angular.z
@@ -194,6 +230,7 @@ class World(Node):
             t = self.k * DT
             obs = world_obstacles(t, self.case, self.scene)
         elif time.monotonic() - self.last_feedback > self.timeout_s:
+            self.record("timeout")
             self.rows.append(
                 [
                     round(t, 3),
@@ -232,8 +269,11 @@ class World(Node):
         ls.scan_time = DT
         ls.ranges = world_scan(self.p, obs, self.scene)
         self.od.publish(od)
-        if self.drop_after < 0 or self.k < self.drop_after:
+        attempt, copies, reason = self.offers.offer(self.k,self.drop_after)
+        self.record("offer",offer=attempt,detail=reason)
+        for i in range(copies):
             self.ls.publish(ls)
+            self.record("scan_published",offer=attempt,detail="extra_copy" if i else "first_copy")
 
     def finish(self, state):
         self.timer.cancel()
@@ -290,6 +330,8 @@ def world_main():
     except KeyboardInterrupt:
         pass
     finally:
+        if node.trace:
+            node.trace.close()
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
@@ -307,6 +349,8 @@ def navigator_main():
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        if node.trace:
+            node.trace.close()
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
