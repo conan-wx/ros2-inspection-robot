@@ -1,0 +1,49 @@
+{
+  "指纹": "83867780c0078faac0abb868a7ff4a3ad9ce2c3394dda4fb0327b304ce98b1ce",
+  "帧尺寸": [
+    2560,
+    1440
+  ],
+  "帧率": 20,
+  "帧数": 560,
+  "编码参数": [
+    "-an",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-threads",
+    "2",
+    "-crf",
+    "17",
+    "-pix_fmt",
+    "yuv420p",
+    "-movflags",
+    "+faststart"
+  ],
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "Pillow": "13.0.0",
+  "文件": {
+    "试验结果/第三拍迟到/正常发送/传输.csv": "e9049630090614bebd753730f40a5671846ed9a96d579e9bff3380fd63cfff2a",
+    "试验结果/第三拍迟到/正常发送/导航.csv": "b85f75d182399591f28e41057ee6ab2d0094095e934ef9e831a0dd1773d3116f",
+    "试验结果/第三拍迟到/正常发送/轨迹.csv": "6e6267f5fe2105a63b77569ff483dd4d33da6a3ceab515c7b9c27ffb6a4a09f9",
+    "试验结果/第三拍迟到/正常发送/指标.json": "4fa74a3fe00c0588c0503751e50f889a796b56e4fe9d2fa25187ccfd8d0cfbe7",
+    "试验结果/第三拍迟到/暂扣后补到/传输.csv": "52be4d1fe31013c817b6c13892f3dc3ffc840d9d280d1fc78eb174f143e9eedf",
+    "试验结果/第三拍迟到/暂扣后补到/导航.csv": "a60a7d10fe8dfbb54c637349ea503c577eb0b3bcb6013a27e437509889791dd5",
+    "试验结果/第三拍迟到/暂扣后补到/轨迹.csv": "6e6267f5fe2105a63b77569ff483dd4d33da6a3ceab515c7b9c27ffb6a4a09f9",
+    "试验结果/第三拍迟到/暂扣后补到/指标.json": "4fa74a3fe00c0588c0503751e50f889a796b56e4fe9d2fa25187ccfd8d0cfbe7",
+    "试验结果/第三拍迟到/永久缺测/传输.csv": "8fd8f9f5f11b9f0b27698facbc24643403c5b4ad9086ceeb1db659884e1cd2d0",
+    "试验结果/第三拍迟到/永久缺测/导航.csv": "d9f6a05445eaaa7819d3ce44c872812255166717d9d58cbdfe80f663a4bd7435",
+    "试验结果/第三拍迟到/永久缺测/轨迹.csv": "358acb09fbaadc858af6825b9f65437f42eb6ea7be3c833e5668350b80096918",
+    "试验结果/第三拍迟到/永久缺测/指标.json": "2afe7ba1fb055b481b99744923a533457f82d2823c6ed00987b197ad3b8bf790",
+    "作品演示/第9版/原生仿真/绘图.py": "8bdbf304509ff2b249893cf5c3b812d755f6e6136053b020b66bd67357db7c49",
+    "作品演示/第9版/原生仿真/逐拍回放.py": "ba5d563c05807d248939823127f648ba6cc0e5ee0bd421c610515319d809a768",
+    "程序源码/inspection_patrol/inspection_patrol/junction.json": "45fb6cc944ffb9ce0a1d7ef39470423cd32d7f5386e57f2664f09b8d4d21fd87"
+  },
+  "字体": {
+    "NotoSansCJK-Regular.ttc": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+    "NotoSansCJK-Bold.ttc": "faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb",
+    "NotoSerifCJK-Bold.ttc": "1505ee3b9c0890fae6302ee0e9c6fd74d690f4a55a6ace1d9944f3f6352d622d",
+    "DejaVuSansMono.ttf": "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8"
+  }
+}

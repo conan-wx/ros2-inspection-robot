@@ -4,21 +4,25 @@
 
 ## 演示视频
 
-第 8 版，2560 × 1440，无音轨。点预览可以打开完整 MP4。
+第 9 版，2560 × 1440，无音轨。点预览可以打开完整 MP4。
 
-### 原生仿真：一拍和三拍
+### 原生仿真：停住的仿真时钟
 
-[![一拍和三拍的预览](作品演示/第8版/原生仿真/一拍和三拍预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC8%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E4%B8%80%E6%8B%8D%E5%92%8C%E4%B8%89%E6%8B%8D.mp4)
+[![停住的仿真时钟的预览](作品演示/第9版/原生仿真/停住的仿真时钟预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC9%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E5%81%9C%E4%BD%8F%E7%9A%84%E4%BB%BF%E7%9C%9F%E6%97%B6%E9%92%9F.mp4)
 
-同一个行人走开又折返。左边的小车看见第一拍净空便起步，右边在等第三拍。画面取自 ROS 2 Humble 双节点的逐帧记录。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC8%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E4%B8%80%E6%8B%8D%E5%92%8C%E4%B8%89%E6%8B%8D.mp4)
+同一拍扫描准时到、补到、一直不到。画面取自三组 ROS 2 Humble 双节点实录，墙钟继续走，等待中的仿真世界停在 4.9 秒。[下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC9%E7%89%88/%E5%8E%9F%E7%94%9F%E4%BB%BF%E7%9C%9F/%E5%81%9C%E4%BD%8F%E7%9A%84%E4%BB%BF%E7%9C%9F%E6%97%B6%E9%92%9F.mp4)
 
-### 三维短片：等三拍
+### 三维短片：第三拍，迟到了
 
-[![等三拍的预览](作品演示/第8版/三维短片/等三拍预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC8%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%AD%89%E4%B8%89%E6%8B%8D.mp4)
+[![第三拍迟到了的预览](作品演示/第9版/三维短片/第三拍迟到了预览.webp)](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC9%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%AC%AC%E4%B8%89%E6%8B%8D%E8%BF%9F%E5%88%B0%E4%BA%86.mp4)
 
-镜头贴近车头的激光走廊：前两拍没扫到人，第三拍人又回来了。片尾换到另一组始终占道的试验。 [下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC8%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%AD%89%E4%B8%89%E6%8B%8D.mp4)
+两次净空已经确认。第三次扫描和它的同戳副本先后到达，但导航只算一次；另一个试次始终收不到扫描，小车停到超时。[下载完整 MP4](https://raw.githubusercontent.com/conan-wx/ros2-inspection-robot/main/%E4%BD%9C%E5%93%81%E6%BC%94%E7%A4%BA/%E7%AC%AC9%E7%89%88/%E4%B8%89%E7%BB%B4%E7%9F%AD%E7%89%87/%E7%AC%AC%E4%B8%89%E6%8B%8D%E8%BF%9F%E5%88%B0%E4%BA%86.mp4)
 
-[试验与复现](说明文档/行人折返.md) · [两片的重放方法](作品演示/第8版/如何重放.md) · [历版录像](作品演示/README.md)
+[试验与复现](说明文档/第三拍迟到.md) · [原生回放方法](作品演示/第9版/原生仿真/重放说明.md) · [可编辑 Blender 场景](作品演示/第9版/三维短片/第三拍迟到了.blend) · [历版录像](作品演示/README.md)
+
+## 等第三拍扫描
+
+补到组在第 49 拍前八次发送机会暂扣扫描，第九次发原扫描和一个同戳副本。导航收到两份，只计算一次，世界也只执行一次；补到组和正常组的 490 行轨迹完全相同，均在仿真 48.9 秒走完四点。永久缺测组没有执行第 49 拍，也没有到点。这些是锁步仿真结果，等待时仿真世界不推进，不能换算成实车制动距离。[逐拍记录和录制命令](说明文档/第三拍迟到.md)
 
 ## 行人走开又折返
 
