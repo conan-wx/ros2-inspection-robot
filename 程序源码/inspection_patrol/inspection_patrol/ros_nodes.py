@@ -8,6 +8,7 @@ from geometry_msgs.msg import TwistStamped
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
+from . import 定向 as heading
 from .transport import ScanOffers, Trace
 from .core import (
     load_scene, nav_map,
@@ -38,9 +39,10 @@ class Navigator(Node):
     def __init__(self):
         super().__init__("navigator")
         self.map_id = self.declare_parameter("map_id", "warehouse").value
+        self.heading_check = self.declare_parameter("heading_check", False).value
         self.c = Controller(nav_map(load_scene(self.map_id)), self.declare_parameter("replan_on_block", False).value,
                             self.declare_parameter("max_replans", 1).value, self.declare_parameter("clear_frames", 1).value,
-                            self.declare_parameter("record_release", False).value)
+                            self.declare_parameter("record_release", False).value, self.heading_check)
         self.trace = None
         enabled = self.declare_parameter("trace_transport", False).value
         folder = self.declare_parameter("trace_output", "/tmp/inspection-run").value
@@ -101,6 +103,7 @@ class Navigator(Node):
                 "state": self.c.state,
                 "waypoint": min(way + 1, len(self.c.sc["waypoints"])),
                 "arrivals": self.c.arrivals,
+                **({"qualified_s": self.c.heading_s} if self.heading_check else {}),
                 **({"replans": self.c.replanner.events} if self.c.replanner is not None else {}),
                 "wait_s": round(self.c.wait_steps * DT, 3),
                 **({"observation": self.c.observation, "release_frames": self.c.gate.frames,
@@ -126,6 +129,11 @@ class World(Node):
             raise ValueError("未知工况")
         self.out = Path(self.declare_parameter("output", "/tmp/inspection-run").value)
         self.out.mkdir(parents=True, exist_ok=True)
+        self.record_heading = self.declare_parameter("record_heading",False).value
+        self.lock_first = self.declare_parameter("lock_first_turn",False).value
+        if self.record_heading and "inspection_headings_deg" not in self.scene:
+            raise ValueError("本地图未配置航向记录")
+        self.heading_rows = []
         self.period = float(self.declare_parameter("wall_period", 0.10).value)
         if not 0.001 <= self.period <= 1.0:
             raise ValueError("wall_period 须在 0.001 与 1 秒之间")
@@ -204,6 +212,13 @@ class World(Node):
             if g < 0 or self.k >= 1200:
                 v = w = 0.0
                 state = "collision" if g < 0 else "timeout"
+            wp = self.info["waypoint"]
+            w_applied = heading.applied_turn(self.lock_first,wp,self.p,self.scene["waypoints"][wp-1],w)
+            if self.record_heading:
+                signed = any(n == wp and ts == round(t,3) for n,ts,_ in self.info["arrivals"])
+                self.heading_rows.append(heading.frame(t,wp,self.p,self.scene,self.info.get("qualified_s",""),
+                    signed,self.ack.linear.x,self.ack.angular.z,v,w_applied,state))
+            w = w_applied
             self.rows.append(
                 [
                     round(t, 3),
@@ -285,6 +300,8 @@ class World(Node):
             wr = csv.writer(f, lineterminator="\n")
             wr.writerow(fields(self.case))
             wr.writerows(self.rows)
+        if self.record_heading:
+            heading.save(self.out/"航向.csv", self.heading_rows)
         data = {
             "case": self.case,
             "status": state,

@@ -11,6 +11,10 @@ def configure_recorder(context):
     # 只打开新试验的诊断字段。导航器不接收行人场景名或真值。
     from inspection_patrol.walker import CASES
     case = LaunchConfiguration("case").perform(context)
+    if LaunchConfiguration("lock_first_turn").perform(context) == "true" and LaunchConfiguration("heading_check").perform(context) != "true":
+        raise ValueError("转向卡住对照只用于定向试验")
+    if any(LaunchConfiguration(n).perform(context)=="true" for n in ("heading_check","record_heading")) and LaunchConfiguration("map_id").perform(context)!="warehouse":
+        raise ValueError("第十版目标朝向只配置在 warehouse 地图")
     return [SetLaunchConfiguration("_record_release", "true" if case in CASES else "false")]
 
 
@@ -23,6 +27,8 @@ def generate_launch_description():
         parameters=[
             {
                 "case": LaunchConfiguration("case"),
+                "record_heading": ParameterValue(LaunchConfiguration("record_heading"),value_type=bool),
+                "lock_first_turn": ParameterValue(LaunchConfiguration("lock_first_turn"),value_type=bool),
                 "map_id": LaunchConfiguration("map_id"),
                 "output": LaunchConfiguration("output"),
                 "trace_transport": ParameterValue(LaunchConfiguration("trace_transport"),value_type=bool),
@@ -45,6 +51,7 @@ def generate_launch_description():
         package="inspection_patrol",
         executable="navigator",
         parameters=[{"map_id": LaunchConfiguration("map_id"),
+                     "heading_check": ParameterValue(LaunchConfiguration("heading_check"),value_type=bool),
                      "clear_frames": ParameterValue(LaunchConfiguration("clear_frames"),value_type=int),
                      "trace_transport": ParameterValue(LaunchConfiguration("trace_transport"),value_type=bool),
                      "trace_output": LaunchConfiguration("output"),
@@ -62,6 +69,9 @@ def generate_launch_description():
                 description="ROS 话题和节点的命名空间；并行会话须互不相同。",
             ),
             DeclareLaunchArgument("map_id", default_value="warehouse", choices=["warehouse", "transfer", "gate", "junction"]),
+            DeclareLaunchArgument("heading_check", default_value="false", choices=["true","false"]),
+            DeclareLaunchArgument("record_heading", default_value="false", choices=["true","false"]),
+            DeclareLaunchArgument("lock_first_turn", default_value="false", choices=["true","false"]),
             DeclareLaunchArgument("clear_frames", default_value="1", choices=["1","3"]),
             DeclareLaunchArgument("max_replans", default_value="1", choices=["1","2"]),
             DeclareLaunchArgument("replan_on_block", default_value="false", choices=["true", "false"]),

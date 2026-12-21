@@ -1,0 +1,43 @@
+{
+  "指纹": "bd5733a2fbbcdb172d604ef08fe5dbb670c671f96b5d7b99fa14fd2bc4fe8f66",
+  "帧尺寸": [
+    2560,
+    1440
+  ],
+  "帧率": 20,
+  "帧数": 580,
+  "编码参数": [
+    "-an",
+    "-c:v",
+    "libx264",
+    "-threads",
+    "2",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "16",
+    "-pix_fmt",
+    "yuv420p",
+    "-movflags",
+    "+faststart"
+  ],
+  "FFmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "Pillow": "13.0.0",
+  "文件": {
+    "试验结果/定向签收/ROS双节点/仅到位/航向.csv": "08e34c1af6d6ab7555404580f9c3f9a5cb2112a792137abb0a5f77fb4c961daf",
+    "试验结果/定向签收/ROS双节点/仅到位/指标.json": "5c5b2fdbee275eb473a38eb270626e09ddb417ca023a8313bb2318c019d82d88",
+    "试验结果/定向签收/ROS双节点/到位并对准/航向.csv": "b89c2299206374a204779a73813c98b9dd5ba93d60af6b39415266374468a792",
+    "试验结果/定向签收/ROS双节点/到位并对准/指标.json": "b664d4520059b8f6c69cdda380d366aa8a237021e427ebe90caec3fd9467aba6",
+    "试验结果/定向签收/ROS双节点/首点转向卡住/航向.csv": "f2bba65536107cb0f74b5c133cd9b6cfc6437f16e81c079aa48f5309b79ea7a4",
+    "试验结果/定向签收/ROS双节点/首点转向卡住/指标.json": "1062f8e57f02a8f0dc7e044b6833938fdf8850d79250e3a7df90842dd9e5ed5d",
+    "程序源码/inspection_patrol/inspection_patrol/scene.json": "72bc60d4ef1805ff9c6ac2cc14b22767b951a7d1ec9d5c9bb1650ab399d87507",
+    "作品演示/第10版/原生仿真/绘图.py": "533d2ed7ec54ab3bc37a3bcd99742e29a92e9752237b8436aa6bcdac3d0c007f",
+    "作品演示/第10版/原生仿真/逐拍回放.py": "c317343dbbe61ea08d5657ae6db46f24f2280c5e8fd5564d47ec200c7f502c5f"
+  },
+  "字体": {
+    "NotoSansCJK-Regular.ttc": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+    "NotoSansCJK-Bold.ttc": "faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb",
+    "NotoSerifCJK-Bold.ttc": "1505ee3b9c0890fae6302ee0e9c6fd74d690f4a55a6ace1d9944f3f6352d622d",
+    "DejaVuSansMono.ttf": "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8"
+  }
+}

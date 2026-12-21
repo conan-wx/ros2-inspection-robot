@@ -4,6 +4,7 @@ import argparse, csv, heapq, json, math
 from pathlib import Path
 from importlib.resources import files
 
+from . import 定向 as heading
 from .release import ClearToGo
 from .walker import CASES as WALK_CASES, walker_xy
 
@@ -33,7 +34,7 @@ DTYPE = (
     "waypoint",
     "state",
 )
-TERMINAL = {"complete", "blocked", "timeout", "collision"}
+TERMINAL = {"complete", "blocked", "timeout", "collision", "alignment_timeout"}
 
 
 def clamp(x, a, b):
@@ -93,7 +94,8 @@ def world_obstacles(t, case, scene):
 
 
 def nav_map(scene):
-    return {k: scene[k] for k in ("bounds", "shelves", "waypoints", "robot_radius")}
+    keys = ("bounds","shelves","waypoints","robot_radius","inspection_headings_deg")
+    return {k: scene[k] for k in keys if k in scene}
 
 
 def world_gap(x, y, obs, scene):
@@ -224,7 +226,7 @@ def route(start, goal, sc=SCENE):
 class Controller:
     """仅用里程计、扫描、已知货架地图和检查点；不读取动态障碍真值。"""
 
-    def __init__(self, scene=SCENE, replan_on_block=False, max_replans=1, clear_frames=1, record_release=False):
+    def __init__(self, scene=SCENE, replan_on_block=False, max_replans=1, clear_frames=1, record_release=False, heading_check=False):
         from .detour import BlockReplanner
         self.gate = ClearToGo(clear_frames)
         self.record_release = record_release or clear_frames != 1
@@ -233,6 +235,12 @@ class Controller:
         self.observation = [-1, 0, "none"]
         self.replanner = BlockReplanner(max_replans) if replan_on_block else None
         self.sc = nav_map(scene)
+        self.heading = heading.HeadingGate() if heading_check else None
+        if self.heading and len(self.sc.get("inspection_headings_deg", [])) != len(self.sc["waypoints"]):
+            raise ValueError("本地图未定义各检查点的目标航向")
+        self.heading_s = None
+        self.heading_stamp = None
+        self.heading_command = (0.0, 0.0)
         self.wp = 0
         self.seg = 1
         self.poly = None
@@ -244,6 +252,16 @@ class Controller:
         self.wait_steps = 0
 
     def step(self, t, pose, ranges, dt=DT):
+        if self.heading:
+            stamp = round(t * 1e9)
+            if self.heading_stamp is not None and stamp <= self.heading_stamp:
+                return self.heading_command if stamp==self.heading_stamp else (0.0, 0.0)
+            self.heading_stamp = stamp
+            self.heading_command = self._step(t, pose, ranges, dt)
+            return self.heading_command
+        return self._step(t, pose, ranges, dt)
+
+    def _step(self, t, pose, ranges, dt):
         self.observation = [-1, 0, "none"]
         if self.state in TERMINAL:
             return 0.0, 0.0
@@ -252,7 +270,22 @@ class Controller:
         if self.poly is None:
             self.poly = route((x, y), goal, self.sc)
             self.seg = 1
-        if dist(pose, goal) <= 0.095:
+        if self.heading:
+            inside = dist(pose, goal) <= heading.RADIUS
+            target = math.radians(self.sc["inspection_headings_deg"][self.wp])
+            state, w = self.heading.observe(self.heading_stamp, inside, heading.error(target,yaw))
+            self.heading_s = round(self.heading.duration,3)
+            if inside:
+                self.v = 0.0
+                self.state = state
+                if state == "signed":
+                    self.arrivals.append((self.wp+1,round(t,3),round(dist(pose,goal),4)))
+                    self.wp += 1
+                    self.poly = None
+                    self.heading.reset()
+                    self.state = "complete" if self.wp == len(self.sc["waypoints"]) else "inspect_heading"
+                return 0.0, w
+        elif dist(pose, goal) <= 0.095:
             self.v = 0.0
             self.dwell += dt
             self.state = "inspect"
@@ -321,8 +354,10 @@ def advance(pose, v, w, dt=DT):
     )
 
 
-def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False, max_replans=1, clear_frames=1):
-    c = Controller(nav_map(scene), replan_on_block, max_replans, clear_frames, case in WALK_CASES)
+def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False, max_replans=1, clear_frames=1, heading_check=False, lock_first_turn=False, heading_rows=None):
+    if lock_first_turn and not heading_check:
+        raise ValueError("转向卡住对照只用于定向试验")
+    c = Controller(nav_map(scene), replan_on_block, max_replans, clear_frames, case in WALK_CASES, heading_check)
     p = tuple(scene["start"])
     rows = []
     length = 0.0
@@ -338,6 +373,11 @@ def run(case="crossing", limit=120.0, scene=SCENE, replan_on_block=False, max_re
             c.state = "timeout"
         wp = c.wp
         v, w = c.step(t, p, world_scan(p, obs, scene))
+        actual_w = heading.applied_turn(lock_first_turn, wp+1, p, scene["waypoints"][wp], w)
+        if heading_rows is not None:
+            heading_rows.append(heading.frame(t,wp+1,p,scene,c.heading_s if heading_check else "",
+                c.wp!=wp,v,w,v,actual_w,c.state))
+        w = actual_w
         rows.append(
             [
                 round(t, 3),
@@ -388,14 +428,26 @@ def main():
     p.add_argument("--replan-on-block", action="store_true", help="允许对持续占道重新规划（次数见 --max-replans）")
     p.add_argument("--max-replans", type=int, choices=(1,2), default=1, help="同一检查点的占位规划次数上限；需同时开启 --replan-on-block")
     p.add_argument("--clear-frames", type=int, choices=(1,3), default=1, help="停车后起步所需连续净空帧数")
+    p.add_argument("--heading-check", action="store_true", help="仓库检查点须原地对准并停足 0.8 s")
+    p.add_argument("--record-heading", action="store_true", help="另存航向、指令与执行量逐拍记录")
+    p.add_argument("--lock-first-turn", action="store_true", help="世界在首点位置圈内锁定转向，仅用于定向负例")
     p.add_argument("--output", type=Path)
     a = p.parse_args()
+    if (a.heading_check or a.record_heading) and a.map != "warehouse":
+        p.error("请使用含目标朝向的 warehouse 地图")
+    if a.lock_first_turn and not a.heading_check:
+        p.error("--lock-first-turn 只用于 --heading-check")
     stem = a.case if a.map == "warehouse" else a.map + "-" + a.case
+    if a.heading_check:
+        stem += "-定向" + ("-卡转" if a.lock_first_turn else "")
     a.output = a.output or Path("复现输出") / (stem + (("-detour2" if a.max_replans==2 else "-detour") if a.replan_on_block else "") + ("-clear3" if a.clear_frames == 3 else ""))
-    rows, report = run(a.case, scene=load_scene(a.map), replan_on_block=a.replan_on_block, max_replans=a.max_replans, clear_frames=a.clear_frames)
+    heading_rows = [] if a.record_heading or a.heading_check else None
+    rows, report = run(a.case,heading_check=a.heading_check, lock_first_turn=a.lock_first_turn, heading_rows=heading_rows, scene=load_scene(a.map), replan_on_block=a.replan_on_block, max_replans=a.max_replans, clear_frames=a.clear_frames)
     if a.map != "warehouse":
         report["map"] = a.map
     a.output.mkdir(parents=True, exist_ok=True)
+    if heading_rows is not None:
+        heading.save(a.output / "航向.csv", heading_rows)
     with (a.output / "轨迹.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(fields(a.case))
